@@ -485,7 +485,7 @@ export default function Pokladna() {
               </div>
             )}
             <div className="flex items-baseline justify-between gap-4 border-t border-cream/15 pt-4">
-              <dt className="text-lg font-bold">Celkem s DPH</dt>
+              <dt className="text-lg font-bold">Celkem</dt>
               <dd className="text-4xl font-extrabold tabular-nums text-lime">
                 {kc(v.celkem)}
               </dd>

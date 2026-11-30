@@ -1,5 +1,6 @@
 import { jeUkazkova } from "@/lib/obchod/server/platba";
-import { jeHttps, nacti, uloz, zaklad, zNasehoWebu } from "@/lib/obchod/server/uloziste";
+import { zmenPlatbu } from "@/lib/obchod/server/stav";
+import { nacti, zaklad, zNasehoWebu } from "@/lib/obchod/server/uloziste";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +16,12 @@ export async function POST(req: Request) {
   if (!o) return Response.redirect(`${zaklad(req)}/obchod/objednavka/${cislo}`, 303);
 
   if (o.platba.id === "karta" && o.platba.stav !== "zaplaceno") {
-    o.platba.stav = data.get("vysledek") === "zaplaceno" ? "zaplaceno" : "zruseno";
-    await uloz(o, jeHttps(req));
+    await zmenPlatbu(
+      o,
+      data.get("vysledek") === "zaplaceno" ? "zaplaceno" : "zruseno",
+      req,
+      true,
+    );
   }
   return Response.redirect(`${zaklad(req)}/obchod/objednavka/${cislo}`, 303);
 }

@@ -57,7 +57,7 @@ export default async function Sortiment({
           {cz(
             vybrana
               ? vybrana.popis
-              : "Všechno, co se smí posílat. Pro kratom se stavte na prodejně.",
+              : "Všechno, co máme skladem a můžeme vám poslat.",
           )}
         </p>
       </div>

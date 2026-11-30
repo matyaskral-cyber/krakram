@@ -39,10 +39,6 @@ const KROKY = [
 
 const DOTAZY = [
   {
-    q: "Proč tu není kratom?",
-    a: "Protože to zákon nedovoluje. Kratom se smí prodávat jen osobně, v prodejně s povolením. U nás ho mají na všech pěti.",
-  },
-  {
     q: "Jak ověřujete věk?",
     a: "Jen u zboží Canapuff. Když platíte kartou nebo převodem, ověříte si věk v pokladně bankovní identitou nebo dokladem a stačí to jednou. Když platíte až na prodejně, ukážete občanku u pultu.",
   },

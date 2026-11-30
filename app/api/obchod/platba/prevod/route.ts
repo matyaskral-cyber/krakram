@@ -1,17 +1,20 @@
 import { fioZapnuto, prevodDorazil } from "@/lib/obchod/server/fio";
-import { jeHttps, nacti, uloz } from "@/lib/obchod/server/uloziste";
+import { zmenPlatbu } from "@/lib/obchod/server/stav";
+import { nacti } from "@/lib/obchod/server/uloziste";
 
 export const dynamic = "force-dynamic";
 
 // Stránka se stavem objednávky se sem ptá, jestli už převod dorazil.
 export async function GET(req: Request) {
-  const o = await nacti(new URL(req.url).searchParams.get("c") ?? "");
+  const u = new URL(req.url).searchParams;
+  const o = await nacti(u.get("c") ?? "", u.get("k") ?? undefined);
   if (!o || o.platba.id !== "prevod") return Response.json({ zaplaceno: false });
   if (o.platba.stav === "zaplaceno") return Response.json({ zaplaceno: true });
+  if (o.vyrizeni?.stav === "zruseno") return Response.json({ zaplaceno: false });
   try {
     if (fioZapnuto() && (await prevodDorazil(o.cislo, o.ceny.celkem, o.vytvoreno))) {
-      o.platba = { ...o.platba, stav: "zaplaceno", brana: "Fio" };
-      await uloz(o, jeHttps(req));
+      // bez cookie: odkaz z e-mailu může běžet v jiném prohlížeči
+      await zmenPlatbu(o, "zaplaceno", req, false, "Fio");
       return Response.json({ zaplaceno: true });
     }
   } catch (e) {

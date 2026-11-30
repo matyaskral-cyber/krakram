@@ -15,7 +15,6 @@ export default function Nakup({ produkt }: { produkt: Produkt }) {
     <div>
       <p className="text-4xl font-extrabold tabular-nums md:text-5xl">
         {kc(v.cena)}
-        <span className="ml-3 text-base font-medium text-ink-muted">s DPH</span>
       </p>
 
       {produkt.varianty.length > 1 && (

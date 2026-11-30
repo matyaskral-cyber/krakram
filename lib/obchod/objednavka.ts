@@ -149,6 +149,8 @@ export type Objednavka = {
   // zadne = v košíku je jen sběratelské zboží, věk se neověřuje
   vek: { zpusob: "online" | "prodejna" | "zadne"; metoda?: string };
   poznamka?: string;
+  // Zapisuje obsluha ve správě: odesláno (nebo připraveno k vyzvednutí), zrušeno.
+  vyrizeni?: { stav: "odeslano" | "zruseno"; kdy: string };
 };
 
 // To, co pokladna posílá na server.

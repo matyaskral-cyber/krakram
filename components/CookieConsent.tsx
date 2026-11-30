@@ -1,11 +1,13 @@
 "use client";
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 type Prefs = { necessary: true; analytics: boolean; marketing: boolean };
 
 const KEY = "krakram_cookie_consent";
 
 export default function CookieConsent() {
+  const cesta = usePathname();
   const [visible, setVisible] = useState(false);
   const [detail, setDetail]   = useState(false);
   const [prefs, setPrefs]     = useState<Prefs>({ necessary: true, analytics: false, marketing: false });
@@ -20,7 +22,8 @@ export default function CookieConsent() {
     // Zde aktivuj analytiku / marketing podle p.analytics / p.marketing
   }
 
-  if (!visible) return null;
+  // E-shop používá jen nezbytné cookies (košík, objednávka), souhlas nepotřebuje.
+  if (!visible || cesta?.startsWith("/obchod")) return null;
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-end md:items-end justify-center pointer-events-none">

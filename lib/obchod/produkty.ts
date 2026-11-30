@@ -1,4 +1,4 @@
-// Sortiment e-shopu KraKrám — jen zboží mimo režim PML (žádný kratom).
+// Sortiment e-shopu Herbkrám — jen zboží mimo režim PML (žádný kratom).
 // NÁSTŘEL: ceny kromě CBD květu jsou ukázkové a texty pracovní.
 
 export type KategorieId = "cbd" | "kvety" | "jointy" | "vapy" | "sberatelske";

@@ -142,7 +142,7 @@ function Pocitac() {
 
       <div className="relative flex min-h-[40rem] max-w-[58%] flex-col justify-end p-12 xl:p-14">
         <p className="animate-zjev text-sm font-bold uppercase tracking-[0.25em] text-lime motion-reduce:animate-none">
-          E-shop KraKrám
+          E-shop Herbkrám
         </p>
         <Titulek className="mt-2 text-7xl leading-[1.04] xl:text-[6.2rem]" />
         <p className="vyrovnat mt-5 max-w-[26rem] animate-zjev text-lg leading-relaxed text-cream/80 [animation-delay:650ms] motion-reduce:animate-none">
@@ -176,7 +176,7 @@ function Telefon() {
       <div className="absolute inset-0 flex flex-col justify-between p-5 pt-7 sm:p-8">
         <div>
           <p className="animate-zjev !text-xs font-bold uppercase tracking-[0.25em] text-lime motion-reduce:animate-none">
-            E-shop KraKrám
+            E-shop Herbkrám
           </p>
           <Titulek className="mt-1 text-[2.7rem] leading-[1.06] sm:text-6xl" />
           <p className="vyrovnat mt-3 max-w-[18rem] animate-zjev !text-base !leading-relaxed text-cream/80 [animation-delay:650ms] motion-reduce:animate-none">

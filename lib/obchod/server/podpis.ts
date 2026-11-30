@@ -9,6 +9,9 @@ const TAJEMSTVI = process.env.OBCHOD_TAJEMSTVI || "navrh-eshopu-bez-tajemstvi";
 const mac = (telo: string) =>
   createHmac("sha256", TAJEMSTVI).update(telo).digest("base64url");
 
+// Krátký otisk textu (klíč do odkazu, anonymizace IP).
+export const otisk = (text: string) => mac(text).slice(0, 24);
+
 export function podepis(data: unknown): string {
   const telo = Buffer.from(JSON.stringify(data), "utf8").toString("base64url");
   return `${telo}.${mac(telo)}`;

@@ -4,13 +4,21 @@ import { useEffect, useState } from "react";
 
 // Dokud převod nedorazí, stránka se každých 40 s zeptá serveru.
 // Jakmile platba přijde, sama se obnoví a ukáže „zaplaceno“.
-export default function CekaNaPrevod({ cislo }: { cislo: string }) {
+export default function CekaNaPrevod({
+  cislo,
+  klic,
+}: {
+  cislo: string;
+  klic?: string;
+}) {
   const [hlida, setHlida] = useState(false);
   useEffect(() => {
     let zije = true;
     const zeptej = async () => {
       try {
-        const d = await (await fetch(`/api/obchod/platba/prevod?c=${cislo}`)).json();
+        const d = await (await fetch(
+            `/api/obchod/platba/prevod?c=${cislo}${klic ? `&k=${klic}` : ""}`,
+          )).json();
         if (!zije) return;
         if (d.zaplaceno) window.location.reload();
         setHlida(Boolean(d.hlida));
@@ -22,7 +30,7 @@ export default function CekaNaPrevod({ cislo }: { cislo: string }) {
       zije = false;
       window.clearInterval(t);
     };
-  }, [cislo]);
+  }, [cislo, klic]);
   if (!hlida) return null;
   return (
     <p className="mt-3 flex items-center gap-2 !text-sm font-bold text-forest-dark">

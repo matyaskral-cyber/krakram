@@ -20,6 +20,8 @@ const securityHeaders = [
 ];
 
 const isDev = process.env.NODE_ENV === "development";
+const over18 = Boolean(process.env.OVER18_KLIC);
+const zasilkovna = Boolean(process.env.NEXT_PUBLIC_ZASILKOVNA_KLIC);
 
 const nextConfig: NextConfig = {
   // Fotky produktů z PML (veřejný sklad). Přes optimalizaci Vercelu, takže
@@ -40,9 +42,10 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
-      // Pokladna e-shopu smí načíst widget ověření věku (Ověř18), ale jen
-      // když je služba zapnutá klíčem. Zbytek webu zůstává zavřený.
-      ...(process.env.OVER18_KLIC
+      // Pokladna e-shopu smí načíst widget ověření věku (Ověř18) a mapu
+      // Zásilkovny, ale jen když jsou služby zapnuté klíčem. Zbytek webu
+      // zůstává zavřený.
+      ...(over18 || zasilkovna
         ? [
             {
               source: "/obchod/pokladna",
@@ -51,12 +54,12 @@ const nextConfig: NextConfig = {
                   key: "Content-Security-Policy",
                   value: [
                     "default-src 'self'",
-                    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://api.over18.cz",
-                    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.over18.cz",
+                    `script-src 'self' 'unsafe-inline' 'unsafe-eval'${over18 ? " https://api.over18.cz" : ""}${zasilkovna ? " https://widget.packeta.com" : ""}`,
+                    `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com${over18 ? " https://api.over18.cz" : ""}`,
                     "font-src 'self' https://fonts.gstatic.com",
-                    "img-src 'self' data: blob: https://api.over18.cz",
-                    "connect-src 'self' https://api.over18.cz",
-                    "frame-src https://api.over18.cz https://www.over18.cz",
+                    `img-src 'self' data: blob:${over18 ? " https://api.over18.cz" : ""}`,
+                    `connect-src 'self'${over18 ? " https://api.over18.cz" : ""}${zasilkovna ? " https://widget.packeta.com" : ""}`,
+                    `frame-src${over18 ? " https://api.over18.cz https://www.over18.cz" : ""}${zasilkovna ? " https://widget.packeta.com https://backup.widget.packeta.com" : ""}`,
                   ].join("; "),
                 },
               ],

@@ -1,4 +1,3 @@
-import { randomInt } from "node:crypto";
 import {
   DOPRAVY,
   MAX_KS,
@@ -9,7 +8,15 @@ import {
   type Pozadavek,
 } from "@/lib/obchod/objednavka";
 import { brana } from "@/lib/obchod/server/platba";
-import { jeHttps, uloz, zaklad, zNasehoWebu } from "@/lib/obchod/server/uloziste";
+import { posliNovou } from "@/lib/obchod/server/posta";
+import {
+  jeHttps,
+  noveCislo,
+  uloz,
+  vLimitu,
+  zaklad,
+  zNasehoWebu,
+} from "@/lib/obchod/server/uloziste";
 import { nactiVek } from "@/lib/obchod/server/vek";
 import { branches } from "@/lib/pobocky";
 
@@ -38,21 +45,11 @@ function procisti(vstup: unknown): Polozka[] {
   return [...mapa.values()];
 }
 
-// Číslo objednávky slouží i jako variabilní symbol: jen číslice, nejvýš deset.
-// RRMMDD + čtyři náhodné číslice. S databází ho nahradí číselná řada.
-function noveCislo() {
-  const d = new Date();
-  const dva = (n: number) => String(n).padStart(2, "0");
-  return (
-    dva(d.getFullYear() % 100) +
-    dva(d.getMonth() + 1) +
-    dva(d.getDate()) +
-    String(randomInt(0, 10000)).padStart(4, "0")
-  );
-}
-
 export async function POST(req: Request) {
   if (!zNasehoWebu(req)) return chyba(403, "Požadavek odjinud nepřijímáme.");
+
+  if (!(await vLimitu(req, "objednavka", 12)))
+    return chyba(429, "Moc objednávek za sebou. Zkuste to prosím za chvíli.");
 
   let t: Partial<Pozadavek>;
   try {
@@ -120,7 +117,7 @@ export async function POST(req: Request) {
     return chyba(409, "Ještě zbývá ověřit věk.");
 
   const objednavka: Objednavka = {
-    cislo: noveCislo(),
+    cislo: await noveCislo(),
     vytvoreno: new Date().toISOString(),
     polozky,
     ceny: {
@@ -156,5 +153,6 @@ export async function POST(req: Request) {
   }
 
   await uloz(objednavka, jeHttps(req));
+  await posliNovou(objednavka, zaklad(req));
   return Response.json({ cislo: objednavka.cislo, dalsi });
 }

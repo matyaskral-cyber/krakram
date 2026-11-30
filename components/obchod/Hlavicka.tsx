@@ -2,25 +2,23 @@
 
 import Link from "next/link";
 import { kategorie } from "@/lib/obchod/produkty";
+import { ZNACKA } from "@/lib/obchod/znacka";
 import { useKosik } from "./Kosik";
 
+// Slovní značka. Zatím jen písmem, kreslené logo se doplní sem.
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <span
-      role="img"
-      aria-label="KraKrám"
-      className={`block aspect-[1.177] bg-current ${className}`}
-      style={{
-        mask: "url(/obchod/logo.svg) center/contain no-repeat",
-        WebkitMask: "url(/obchod/logo.svg) center/contain no-repeat",
-      }}
-    />
+      className={`block font-extrabold lowercase leading-none tracking-tight ${className}`}
+    >
+      {ZNACKA}
+    </span>
   );
 }
 
 const PAS = [
   "Platba kartou i převodem",
-  "Osobní odběr na 5 prodejnách",
+  "Osobní odběr zdarma",
   "Doprava zdarma od 1 500 Kč",
   "Diskrétní balení",
   "Skladem v Česku",
@@ -54,9 +52,9 @@ export default function Hlavicka() {
         <Link
           href="/obchod"
           className="flex items-center gap-3 text-forest-dark"
-          aria-label="KraKrám – e-shop"
+          aria-label={`${ZNACKA} – e-shop`}
         >
-          <Logo className="h-12" />
+          <Logo className="text-3xl" />
           <span className="hidden rounded-full bg-pine px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-widest text-lime sm:block">
             e-shop
           </span>
@@ -81,12 +79,6 @@ export default function Hlavicka() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <Link
-            href="/#pobocky"
-            className="hidden rounded-full px-4 py-2 text-base font-semibold text-ink-soft hover:bg-ink/5 sm:block"
-          >
-            Prodejny
-          </Link>
           <button
             type="button"
             onClick={otevri}

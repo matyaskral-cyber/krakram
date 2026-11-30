@@ -7,7 +7,9 @@ import QrKod from "@/components/obchod/QrKod";
 import { DOPRAVY, PLATBY, radky, type Objednavka } from "@/lib/obchod/objednavka";
 import { kc } from "@/lib/obchod/produkty";
 import { spayd, ucetCesky } from "@/lib/obchod/qr";
+import { dbZapnuta } from "@/lib/obchod/server/db";
 import { nastaveni } from "@/lib/obchod/server/nastaveni";
+import { postaZapnuta } from "@/lib/obchod/server/posta";
 import { nacti } from "@/lib/obchod/server/uloziste";
 import { cz } from "@/lib/obchod/typo";
 import { branches } from "@/lib/pobocky";
@@ -15,7 +17,10 @@ import { branches } from "@/lib/pobocky";
 export const metadata: Metadata = { title: "Stav objednávky" };
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ cislo: string }> };
+type Props = {
+  params: Promise<{ cislo: string }>;
+  searchParams: Promise<{ k?: string }>;
+};
 
 // Účet, který žádná banka nepřijme (neplatný kontrolní součet). Používá se
 // jen v návrhu, dokud není nastavený skutečný — aby ukázkový QR kód nikdy
@@ -24,6 +29,24 @@ const UKAZKOVY_IBAN = "CZ0000000000000000000000";
 
 function hlava(o: Objednavka): { nadpis: string; text: string; dobre: boolean } {
   const { id, stav } = o.platba;
+  if (o.vyrizeni?.stav === "zruseno")
+    return {
+      nadpis: "Objednávka je zrušená",
+      text: "Pokud jste už zaplatili, peníze vám vrátíme. Kdyby něco nesedělo, ozvěte se nám.",
+      dobre: false,
+    };
+  if (o.vyrizeni?.stav === "odeslano")
+    return o.doprava.id === "odber"
+      ? {
+          nadpis: "Máte to připravené",
+          text: "Zboží na vás čeká na prodejně. Stavte se, až se vám to bude hodit.",
+          dobre: true,
+        }
+      : {
+          nadpis: "Balík je na cestě",
+          text: "Předali jsme ho dopravci. O doručení vám dá vědět zprávou.",
+          dobre: true,
+        };
   if (id === "karta" && stav === "zaplaceno")
     return {
       nadpis: "Zaplaceno, jdeme balit",
@@ -131,15 +154,18 @@ function Nenalezeno() {
   );
 }
 
-export default async function StavObjednavky({ params }: Props) {
-  const o = await nacti((await params).cislo);
+export default async function StavObjednavky({ params, searchParams }: Props) {
+  const k = (await searchParams).k;
+  const o = await nacti((await params).cislo, k);
   if (!o) return <Nenalezeno />;
 
   const h = hlava(o);
   const r = radky(o.polozky);
   const doprava = DOPRAVY.find((d) => d.id === o.doprava.id)!;
   const platba = PLATBY.find((p) => p.id === o.platba.id)!;
-  const kZaplaceni = o.platba.id === "karta" && o.platba.stav !== "zaplaceno";
+  const zrusena = o.vyrizeni?.stav === "zruseno";
+  const kZaplaceni =
+    o.platba.id === "karta" && o.platba.stav !== "zaplaceno" && !zrusena;
   const iban = nastaveni.iban;
 
   return (
@@ -167,13 +193,14 @@ export default async function StavObjednavky({ params }: Props) {
           {kZaplaceni && (
             <form action="/api/obchod/platba/znovu" method="post" className="mt-7">
               <input type="hidden" name="c" value={o.cislo} />
+              {k && <input type="hidden" name="k" value={k} />}
               <button className="rounded-full bg-pine px-8 py-4 text-lg font-bold text-cream transition-colors hover:bg-forest-dark">
                 Zaplatit kartou · {kc(o.ceny.celkem)}
               </button>
             </form>
           )}
 
-          {o.platba.id === "prevod" && o.platba.stav !== "zaplaceno" && (
+          {o.platba.id === "prevod" && o.platba.stav !== "zaplaceno" && !zrusena && (
             <section className="mt-8 grid gap-6 rounded-[2rem] bg-cream-dark p-6 sm:grid-cols-[auto_1fr] sm:items-center md:p-8">
               <div className="relative mx-auto w-52 overflow-hidden rounded-2xl sm:mx-0">
                 <QrKod
@@ -211,7 +238,7 @@ export default async function StavObjednavky({ params }: Props) {
                 <p className="mt-3 !text-sm !leading-snug text-ink-muted">
                   Bez variabilního symbolu platbu k objednávce nepřiřadíme.
                 </p>
-                <CekaNaPrevod cislo={o.cislo} />
+                <CekaNaPrevod cislo={o.cislo} klic={k} />
                 {!iban && (
                   <Navrh className="mt-3">
                     kód je jen na ukázku, banka ho odmítne. Ostrý se objeví po
@@ -246,10 +273,17 @@ export default async function StavObjednavky({ params }: Props) {
             ))}
           </ol>
 
-          <Navrh className="mt-6">
-            potvrzovací e-maily se zatím neposílají a objednávka se drží jen
-            v tomhle prohlížeči.
-          </Navrh>
+          {postaZapnuta() && dbZapnuta() ? (
+            <p className="mt-6 !text-base text-ink-soft">
+              Potvrzení jsme poslali na {o.zakaznik.email}. Je v něm i odkaz
+              zpátky na tuhle stránku.
+            </p>
+          ) : (
+            <Navrh className="mt-6">
+              potvrzovací e-maily se zatím neposílají a objednávka se drží jen
+              v tomhle prohlížeči.
+            </Navrh>
+          )}
         </div>
 
         <aside className="h-fit rounded-[2rem] bg-pine p-6 text-cream md:p-8 lg:sticky lg:top-24">
@@ -314,7 +348,7 @@ export default async function StavObjednavky({ params }: Props) {
               </div>
             )}
             <div className="flex items-baseline justify-between gap-4 border-t border-cream/15 pt-4">
-              <dt className="text-lg font-bold">Celkem s DPH</dt>
+              <dt className="text-lg font-bold">Celkem</dt>
               <dd className="text-4xl font-extrabold tabular-nums text-lime">
                 {kc(o.ceny.celkem)}
               </dd>

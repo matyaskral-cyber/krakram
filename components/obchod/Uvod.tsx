@@ -319,7 +319,7 @@ function UvodPocitac({ v }: { v: ReturnType<typeof useVystava> }) {
       {/* text */}
       <div className="relative flex min-h-[43rem] max-w-[60%] flex-col justify-end p-12 xl:p-14">
         <p className="animate-zjev text-sm font-bold uppercase tracking-[0.25em] text-lime motion-reduce:animate-none">
-          E-shop KraKrám
+          E-shop Herbkrám
         </p>
         <Titulek className="mt-2 text-7xl leading-[1.04] xl:text-[5.4rem]" />
         <p className="vyrovnat mt-5 max-w-[27rem] animate-zjev text-lg leading-relaxed text-cream/80 [animation-delay:600ms] motion-reduce:animate-none">
@@ -363,7 +363,7 @@ function UvodTelefon({ v }: { v: ReturnType<typeof useVystava> }) {
     <div className="relative mx-auto max-w-xl overflow-hidden rounded-[2rem] bg-[#17534c] lg:hidden">
       <div className="relative z-10 px-5 pt-7">
         <p className="animate-zjev !text-xs font-bold uppercase tracking-[0.25em] text-lime motion-reduce:animate-none">
-          E-shop KraKrám
+          E-shop Herbkrám
         </p>
         <Titulek className="mt-1 text-[2.55rem] leading-[1.06]" />
         <p className="mt-3 animate-zjev !text-base !leading-relaxed text-cream/80 [animation-delay:600ms] motion-reduce:animate-none">

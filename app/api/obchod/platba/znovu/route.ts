@@ -7,10 +7,17 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   if (!zNasehoWebu(req)) return new Response("Nedostupné.", { status: 403 });
 
-  const cislo = String((await req.formData()).get("c") ?? "");
-  const zpet = `${zaklad(req)}/obchod/objednavka/${cislo}`;
-  const o = await nacti(cislo);
-  if (!o || o.platba.id !== "karta" || o.platba.stav === "zaplaceno")
+  const data = await req.formData();
+  const cislo = String(data.get("c") ?? "");
+  const k = String(data.get("k") ?? "");
+  const zpet = `${zaklad(req)}/obchod/objednavka/${cislo}${k ? `?k=${encodeURIComponent(k)}` : ""}`;
+  const o = await nacti(cislo, k || undefined);
+  if (
+    !o ||
+    o.platba.id !== "karta" ||
+    o.platba.stav === "zaplaceno" ||
+    o.vyrizeni?.stav === "zruseno"
+  )
     return Response.redirect(zpet, 303);
 
   try {

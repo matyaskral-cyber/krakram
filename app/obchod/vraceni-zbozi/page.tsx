@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Navrh from "@/components/obchod/Navrh";
 import Stranka from "@/components/obchod/Stranka";
+import { kontaktRadek, prodavajiciRadek } from "@/lib/obchod/znacka";
 
 export const metadata: Metadata = { title: "Vrácení a reklamace" };
 
@@ -28,8 +29,10 @@ export default function Vraceni() {
         {
           nadpis: "Kam psát",
           obsah: [
-            "info@ksh-partners.cz, telefon +420 774 982 675. Vrátit i reklamovat můžete také osobně na kterékoli prodejně.",
-            "Prodávající: KSH Partners s.r.o., IČO 23990368, Chudenická 1059/30, 102 00 Praha 10.",
+            kontaktRadek
+              ? `${kontaktRadek}. Zboží posílejte na adresu prodávajícího.`
+              : "Kontakt doplníme před spuštěním.",
+            `Prodávající: ${prodavajiciRadek}.`,
           ],
         },
         {

@@ -1,5 +1,6 @@
 import { brana, jeUkazkova } from "@/lib/obchod/server/platba";
-import { jeHttps, nacti, uloz, zaklad } from "@/lib/obchod/server/uloziste";
+import { zmenPlatbu } from "@/lib/obchod/server/stav";
+import { nacti, zaklad } from "@/lib/obchod/server/uloziste";
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +13,7 @@ export async function GET(req: Request) {
 
   if (o?.platba.idPlatby && o.platba.stav !== "zaplaceno" && !jeUkazkova()) {
     try {
-      o.platba.stav = await brana().stav(o.platba.idPlatby);
-      await uloz(o, jeHttps(req));
+      await zmenPlatbu(o, await brana().stav(o.platba.idPlatby), req, true);
     } catch (e) {
       console.error("[obchod] stav platby se nepodařilo zjistit", e);
     }

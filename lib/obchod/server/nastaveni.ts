@@ -8,6 +8,13 @@
 //   GOPAY_OSTRY        „1“ = ostrý provoz, jinak zkušební prostředí GoPay
 //   FIO_TOKEN          token Fio banky zapne automatické párování převodů
 //   OVER18_KLIC        klíč služby Ověř18 zapne ostré ověřování věku
+//   KV_REST_API_URL, KV_REST_API_TOKEN   databáze objednávek (Upstash Redis)
+//   RESEND_API_KEY     odesílání e-mailů (resend.com)
+//   OBCHOD_EMAIL_OD    odesílatel, např. „Herbkrám <objednavky@herbkram.cz>“
+//   OBCHOD_EMAIL_OBSLUHA   kam chodí nové objednávky (víc adres čárkou)
+//   OBCHOD_PRODAVAJICI     řádek s prodávajícím do patičky e-mailů
+//   OBCHOD_SPRAVA_HESLO    heslo do správy objednávek (/obchod/sprava)
+//   NEXT_PUBLIC_ZASILKOVNA_KLIC   klíč API Zásilkovny zapne mapu výdejen
 
 import { naIban } from "../qr";
 

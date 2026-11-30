@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 
-export default function AgeGate() {
+export default function AgeGate({ logo }: { logo?: React.ReactNode }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export default function AgeGate() {
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-ink/80 backdrop-blur-sm px-4">
       <div className="bg-green-bg rounded-2xl shadow-2xl max-w-md w-full p-6 md:p-10 flex flex-col items-center text-center">
         {/* Logo */}
-        <Image
+        {logo ?? <Image
           src="/logo.png"
           alt="KraKrám"
           width={160}
@@ -34,7 +34,7 @@ export default function AgeGate() {
           className="h-20 w-auto object-contain mb-8"
           sizes="120px"
           priority
-        />
+        />}
 
         <h2 className="text-2xl font-bold text-ink mb-3">
           Ověření věku
