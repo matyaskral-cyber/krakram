@@ -32,12 +32,12 @@ const CHYBY: Record<string, string> = {
   "heslo-kratke": `Heslo musí mít aspoň ${HESLO_MIN} znaků.`,
   souhlas: "Bez souhlasu s podmínkami účet založit nejde.",
   prihlaseni: "E-mail nebo heslo nesedí.",
-  nepotvrzeno: "Účet ještě není potvrzený. Klikněte na odkaz v e-mailu, který jsme vám poslali, nebo se zaregistrujte znovu a pošleme nový.",
+  nepotvrzeno: "Účet ještě není dokončený. Otevřete odkaz v e-mailu, který jsme vám poslali, nebo se zaregistrujte znovu a pošleme nový.",
   odkaz: "Odkaz už neplatí. Požádejte prosím o nový.",
 };
 const ZPRAVY: Record<string, string> = {
-  registrace: "Poslali jsme vám e-mail s odkazem. Kliknutím na něj účet potvrdíte.",
-  potvrzeno: "Účet je potvrzený a jste přihlášeni.",
+  registrace: "Poslali jsme vám e-mail s odkazem. Přes něj si nastavíte heslo a účet začne platit.",
+  potvrzeno: "Účet je hotový a jste přihlášeni.",
   heslo: "Heslo je změněné a jste přihlášeni.",
   ulozeno: "Uloženo.",
   karta: "Vzhled kartičky je uložený.",
@@ -107,16 +107,6 @@ export default async function Ucet({
               <input className={pole} name="jmeno" placeholder="Jméno" autoComplete="given-name" required maxLength={40} />
               <input className={pole} name="prijmeni" placeholder="Příjmení" autoComplete="family-name" required maxLength={40} />
               <input className={`${pole} sm:col-span-2`} type="email" name="email" placeholder="E-mail" autoComplete="email" required maxLength={80} />
-              <input
-                className={`${pole} sm:col-span-2`}
-                type="password"
-                name="heslo"
-                placeholder={`Heslo, aspoň ${HESLO_MIN} znaků`}
-                autoComplete="new-password"
-                required
-                minLength={HESLO_MIN}
-                maxLength={200}
-              />
               <label className="flex cursor-pointer items-start gap-3 text-sm leading-snug text-ink-soft sm:col-span-2">
                 <input type="checkbox" name="souhlas" value="ano" required className="mt-0.5 h-5 w-5 shrink-0 accent-[#1F4A46]" />
                 <span>
@@ -131,7 +121,10 @@ export default async function Ucet({
                 <input type="checkbox" name="novinky" value="ano" className="mt-0.5 h-5 w-5 shrink-0 accent-[#1F4A46]" />
                 <span>Chci dostávat novinky z e-shopu e-mailem. Odhlásit se dá kdykoli jedním kliknutím.</span>
               </label>
-              <div className="mt-2 sm:col-span-2">
+              <p className="!text-sm !leading-snug text-ink-muted sm:col-span-2">
+                Heslo si nastavíte přes odkaz, který vám pošleme e-mailem.
+              </p>
+              <div className="mt-1 sm:col-span-2">
                 <button className={tlacitko}>Založit účet</button>
               </div>
             </form>

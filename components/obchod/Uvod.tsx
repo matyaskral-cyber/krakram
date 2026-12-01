@@ -11,8 +11,8 @@ import { useKosik } from "./Kosik";
 // `vyska` = zvětšení od paty.
 const VYSTAVA: { slug: string; stitek: string; dno: number; vyska: number }[] =
   [
-    { slug: "herb-high-cherry-crumble", stitek: "Herb High", dno: 2.4, vyska: 1 },
     { slug: "t9hc-kvet-balanced", stitek: "Květy", dno: 9.5, vyska: 1 },
+    { slug: "herb-high-cherry-crumble", stitek: "Herb High", dno: 2.4, vyska: 1 },
     {
       slug: "9h-hhcp-joint-laughing-buddha",
       stitek: "Jointy",

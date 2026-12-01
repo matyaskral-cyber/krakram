@@ -1,6 +1,5 @@
 import {
   posliDokonceniRegistrace,
-  posliOvereniUctu,
   posliUcetUzExistuje,
   posliZmenuHesla,
 } from "@/lib/obchod/server/posta";
@@ -19,7 +18,7 @@ import {
   slevaVolna,
   stavKarty,
   ucetId,
-  ucetZeZetonu,
+  ucetProHeslo,
   uctyZapnute,
   ulozUcet,
   vekUctu,
@@ -72,11 +71,9 @@ export async function POST(req: Request) {
   if (akce === "registrace") {
     if (!(await vLimitu(req, "registrace", 6))) return zpet("/obchod/ucet?chyba=limit#registrace");
     const email = cistyEmail(data.get("email"));
-    const heslo = String(data.get("heslo") ?? "");
     const jmeno = text(data.get("jmeno"), 40);
     const prijmeni = text(data.get("prijmeni"), 40);
     if (!emailOk(email) || !jmeno || !prijmeni) return zpet("/obchod/ucet?chyba=udaje#registrace");
-    if (heslo.length < HESLO_MIN || heslo.length > 200) return zpet("/obchod/ucet?chyba=heslo-kratke#registrace");
     if (data.get("souhlas") !== "ano") return zpet("/obchod/ucet?chyba=souhlas#registrace");
     const novinky = data.get("novinky") === "ano";
     const ted = new Date().toISOString();
@@ -85,14 +82,16 @@ export async function POST(req: Request) {
       email,
       jmeno,
       prijmeni,
-      heslo: await hesloOtisk(heslo),
+      // Heslo se při registraci nezadává. Nastaví si ho až ten, kdo otevře
+      // odkaz v e-mailu, takže účet nikdy nezačne platit s cizím heslem.
+      heslo: "",
       vytvoreno: ted,
       overen: false,
       novinky,
       ...(novinky ? { novinkyKdy: ted } : {}),
     };
     if (await zalozUcet(u)) {
-      await posliOvereniUctu(email, jmeno, `${web}/api/obchod/ucet/overit?t=${odkazZeton(u, "overeni")}`);
+      await posliDokonceniRegistrace(email, jmeno, `${web}/obchod/ucet/heslo?t=${odkazZeton(u, "registrace")}`);
     } else {
       // Účet už existuje. Odpověď je stejná, ať se z ní nedá poznat, kdo účet má;
       // majiteli přijde e-mail podle stavu účtu.
@@ -102,7 +101,11 @@ export async function POST(req: Request) {
         // Nepotvrzený účet se nepřepisuje ani nepotvrzuje s heslem, které
         // mohl zadat někdo cizí. Majitel e-mailu dostane odkaz, kterým si
         // nastaví vlastní heslo; tím se účet potvrdí.
-        await posliDokonceniRegistrace(email, `${web}/obchod/ucet/heslo?t=${odkazZeton(stary, "heslo")}`);
+        await posliDokonceniRegistrace(
+          email,
+          stary.jmeno,
+          `${web}/obchod/ucet/heslo?t=${odkazZeton(stary, "registrace")}`,
+        );
       }
     }
     return zpet("/obchod/ucet?ok=registrace");
@@ -132,7 +135,7 @@ export async function POST(req: Request) {
 
   if (akce === "nove-heslo") {
     const zeton = String(data.get("t") ?? "");
-    const u = await ucetZeZetonu(zeton, "heslo");
+    const u = await ucetProHeslo(zeton);
     if (!u) return zpet("/obchod/ucet/heslo?chyba=odkaz");
     const heslo = String(data.get("heslo") ?? "");
     if (heslo.length < HESLO_MIN || heslo.length > 200)
@@ -141,7 +144,7 @@ export async function POST(req: Request) {
     const novy = { ...u, heslo: await hesloOtisk(heslo), overen: true };
     await ulozUcet(novy);
     await prihlas(novy, jeHttps(req));
-    return zpet("/obchod/ucet?ok=heslo");
+    return zpet(u.overen ? "/obchod/ucet?ok=heslo" : "/obchod/ucet?ok=potvrzeno");
   }
 
   // Dál už jen pro přihlášené.

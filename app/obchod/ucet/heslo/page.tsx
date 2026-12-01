@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { HESLO_MIN, ucetZeZetonu, uctyZapnute } from "@/lib/obchod/server/ucty";
+import { HESLO_MIN, ucetProHeslo, uctyZapnute } from "@/lib/obchod/server/ucty";
 
 export const metadata: Metadata = { title: "Nové heslo", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -18,11 +18,19 @@ export default async function Heslo({
 }) {
   if (!uctyZapnute()) notFound();
   const { t, chyba, ok } = await searchParams;
-  const platny = t ? Boolean(await ucetZeZetonu(t, "heslo")) : false;
+  const ucet = t ? await ucetProHeslo(t) : null;
+  const platny = Boolean(ucet);
+  // nový účet si heslo nastavuje poprvé
+  const novy = Boolean(ucet && !ucet.overen);
 
   return (
     <div className="mx-auto max-w-xl px-4 pb-20 pt-10 md:pb-28 md:pt-16">
-      <h1 className="text-5xl font-extrabold uppercase leading-[1.05] tracking-tight">Nové heslo</h1>
+      <h1 className="text-5xl font-extrabold uppercase leading-[1.05] tracking-tight">
+        {novy ? "Nastavte si heslo" : "Nové heslo"}
+      </h1>
+      {novy && (
+        <p className="mt-4 text-lg text-ink-soft">Poslední krok registrace. Po uložení budete rovnou přihlášeni.</p>
+      )}
 
       {ok === "poslano" && (
         <p role="status" className="mt-6 rounded-2xl bg-lime px-4 py-3 !text-base font-semibold !leading-snug text-pine">

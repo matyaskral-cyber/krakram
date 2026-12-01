@@ -27,9 +27,9 @@ export type Ucet = {
   jmeno: string;
   prijmeni: string;
   telefon?: string;
-  heslo: string; // sůl:otisk (scrypt)
+  heslo: string; // sůl:otisk (scrypt); prázdné, dokud si ho majitel e-mailu nenastaví
   vytvoreno: string;
-  // e-mail potvrzený odkazem; bez toho se nejde přihlásit
+  // e-mail potvrzený tím, že si majitel přes odkaz nastavil heslo
   overen: boolean;
   // souhlas s novinkami e-mailem a kdy byl dán (nebo odvolán)
   novinky: boolean;
@@ -80,8 +80,11 @@ export async function hesloSedi(heslo: string, ulozene: string) {
 
 // --- přihlášení -----------------------------------------------------------
 
+// Přihlášení je podepsaný balíček s vlastním typem, aby se za něj nedal
+// vydávat odkaz z e-mailu, a s otiskem hesla, takže po změně hesla přestanou
+// platit všechna dřívější přihlášení.
 export async function prihlas(u: Ucet, https: boolean) {
-  (await cookies()).set(COOKIE, podepis({ id: u.id, kdy: Date.now() }), {
+  (await cookies()).set(COOKIE, podepis({ typ: "relace", id: u.id, kdy: Date.now(), s: stopa(u) }), {
     httpOnly: true,
     sameSite: "lax",
     secure: https,
@@ -96,26 +99,37 @@ export async function odhlas() {
 
 export async function prihlasenyUcet(): Promise<Ucet | null> {
   if (!uctyZapnute()) return null;
-  const c = over<{ id?: string; kdy?: number }>((await cookies()).get(COOKIE)?.value);
-  if (!c?.id || !c.kdy || Date.now() - c.kdy > DNI * 864e5) return null;
+  const c = over<{ typ?: string; id?: string; kdy?: number; s?: string }>(
+    (await cookies()).get(COOKIE)?.value,
+  );
+  if (c?.typ !== "relace" || !c.id || !c.kdy || Date.now() - c.kdy > DNI * 864e5) return null;
   const u = await nactiUcet(c.id);
-  return u?.overen ? u : null;
+  if (!u?.overen || c.s !== stopa(u)) return null;
+  return u;
 }
 
 // --- odkazy z e-mailů -----------------------------------------------------
 // Podepsaný odkaz s omezenou platností. U potvrzení účtu a změny hesla je
 // v něm i otisk současného hesla, takže po jakékoli změně hesla přestane platit.
 
-type Ucel = "overeni" | "heslo" | "novinky";
-const PLATNOST: Record<Ucel, number> = { overeni: 48 * 3600e3, heslo: 2 * 3600e3, novinky: 3650 * 864e5 };
-const stopa = (u: Ucet) => otisk(`heslo:${u.heslo}`).slice(0, 10);
+// registrace = první nastavení hesla po založení účtu (platí déle než změna hesla)
+type Ucel = "registrace" | "heslo" | "novinky";
+const PLATNOST: Record<Ucel, number> = { registrace: 48 * 3600e3, heslo: 2 * 3600e3, novinky: 3650 * 864e5 };
+function stopa(u: Ucet) {
+  return otisk(`heslo:${u.heslo}`).slice(0, 10);
+}
 
 export const odkazZeton = (u: Ucet, ucel: Ucel) =>
-  podepis({ id: u.id, ucel, kdy: Date.now(), ...(ucel !== "novinky" ? { s: stopa(u) } : {}) });
+  podepis({ typ: "odkaz", id: u.id, ucel, kdy: Date.now(), ...(ucel !== "novinky" ? { s: stopa(u) } : {}) });
+
+// Odkaz na nastavení hesla: z registrace i ze „zapomněl jsem heslo“.
+export async function ucetProHeslo(zeton: string | undefined) {
+  return (await ucetZeZetonu(zeton, "registrace")) ?? (await ucetZeZetonu(zeton, "heslo"));
+}
 
 export async function ucetZeZetonu(zeton: string | undefined, ucel: Ucel): Promise<Ucet | null> {
-  const z = over<{ id?: string; ucel?: string; kdy?: number; s?: string }>(zeton);
-  if (!z?.id || z.ucel !== ucel || !z.kdy || Date.now() - z.kdy > PLATNOST[ucel]) return null;
+  const z = over<{ typ?: string; id?: string; ucel?: string; kdy?: number; s?: string }>(zeton);
+  if (z?.typ !== "odkaz" || !z.id || z.ucel !== ucel || !z.kdy || Date.now() - z.kdy > PLATNOST[ucel]) return null;
   const u = await nactiUcet(z.id);
   if (!u) return null;
   if (ucel !== "novinky" && z.s !== stopa(u)) return null;

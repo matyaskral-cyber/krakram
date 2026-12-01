@@ -106,17 +106,6 @@ function pokynyKPlatbe(o: Objednavka) {
 // Po odeslání objednávky: potvrzení zákazníkovi a upozornění obsluze.
 // --- účty zákazníků ---------------------------------------------------------
 
-export async function posliOvereniUctu(email: string, jmeno: string, adresa: string) {
-  await posli(
-    [email],
-    `Potvrďte svůj účet – ${ZNACKA}`,
-    obal(
-      `<h1 style="font-size:22px;margin:0 0 12px">Ještě jeden krok, ${h(jmeno)}</h1><p>Kliknutím potvrdíte, že je tenhle e-mail váš, a účet v e-shopu ${ZNACKA} začne platit. Odkaz platí 48 hodin.</p>${tlacitko(adresa, "Potvrdit účet")}<p style="color:#777;font-size:13px">Pokud jste se neregistrovali vy, e-mail prostě smažte. Bez potvrzení účet nevznikne.</p>`,
-    ),
-    OBSLUHA[0],
-  );
-}
-
 export async function posliZmenuHesla(email: string, adresa: string) {
   await posli(
     [email],
@@ -128,14 +117,13 @@ export async function posliZmenuHesla(email: string, adresa: string) {
   );
 }
 
-// Registrace na e-mail, pod kterým už leží nepotvrzený účet: místo potvrzení
-// cizího hesla si majitel e-mailu nastaví vlastní.
-export async function posliDokonceniRegistrace(email: string, adresa: string) {
+// Registrace: heslo si nastavuje až majitel e-mailu přes tenhle odkaz.
+export async function posliDokonceniRegistrace(email: string, jmeno: string, adresa: string) {
   await posli(
     [email],
     `Dokončete registraci – ${ZNACKA}`,
     obal(
-      `<h1 style="font-size:22px;margin:0 0 12px">Zbývá nastavit heslo</h1><p>Na tenhle e-mail už u nás byla rozpracovaná registrace. Aby byl účet jistě váš, nastavte si prosím heslo znovu; tím se účet zároveň potvrdí. Odkaz platí dvě hodiny.</p>${tlacitko(adresa, "Nastavit heslo a dokončit")}<p style="color:#777;font-size:13px">Pokud jste se neregistrovali vy, e-mail prostě smažte.</p>`,
+      `<h1 style="font-size:22px;margin:0 0 12px">Zbývá nastavit heslo, ${h(jmeno)}</h1><p>Kliknutím si nastavíte heslo k účtu v e-shopu ${ZNACKA}. Tím zároveň potvrdíte, že je tenhle e-mail váš, a účet začne platit. Odkaz platí 48 hodin.</p>${tlacitko(adresa, "Nastavit heslo a dokončit")}<p style="color:#777;font-size:13px">Pokud jste se neregistrovali vy, e-mail prostě smažte.</p>`,
     ),
     OBSLUHA[0],
   );
