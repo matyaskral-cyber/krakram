@@ -254,7 +254,9 @@ export default async function Detail({ params }: Props) {
           <Rozbalit nadpis="Doprava a platba">
             <p>
               {cz(
-                "Výdejní místo, kurýr na adresu, nebo vyzvednutí na prodejně zdarma. Platí se předem.",
+                moznosti().vydejna === false
+                  ? "Kurýr na adresu, nebo vyzvednutí na prodejně zdarma. Platí se předem."
+                  : "Výdejní místo, kurýr na adresu, nebo vyzvednutí na prodejně zdarma. Platí se předem.",
               )}
             </p>
             <p>

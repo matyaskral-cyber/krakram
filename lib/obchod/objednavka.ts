@@ -78,8 +78,14 @@ export const PLATBY: {
 
 // Co je zapojené (viz server/nastaveni.ts). Co zapojené není, pokladna
 // nenabídne a server nepřijme.
-export type Moznosti = { karta: boolean; prevod: boolean; vekOnline: boolean };
-export const VSE: Moznosti = { karta: true, prevod: true, vekOnline: true };
+export type Moznosti = {
+  karta: boolean;
+  prevod: boolean;
+  vekOnline: boolean;
+  // výdejní místa Zásilkovny (jdou dočasně vypnout, třeba než dopravce schválí účet)
+  vydejna?: boolean;
+};
+export const VSE: Moznosti = { karta: true, prevod: true, vekOnline: true, vydejna: true };
 
 export const platbyPro = (doprava: DopravaId, m: Moznosti = VSE) =>
   PLATBY.filter(
@@ -120,7 +126,9 @@ export function spocitej(
   const jenPult = vekZbozi.length > 0 && !m.vekOnline;
   const platbyK = (id: DopravaId) =>
     platbyPro(id, m).filter((x) => !jenPult || x.id === "prodejna");
-  const dopravy = DOPRAVY.filter((x) => platbyK(x.id).length > 0);
+  const dopravy = DOPRAVY.filter(
+    (x) => platbyK(x.id).length > 0 && (x.id !== "vydejna" || m.vydejna !== false),
+  );
   // nelze = s tímhle košíkem a nastavením není jak objednat
   const nelze = dopravy.length === 0;
   const d = dopravy.find((x) => x.id === dopravaId) ?? dopravy[0] ?? DOPRAVY[0];

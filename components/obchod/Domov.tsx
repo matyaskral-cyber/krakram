@@ -4,6 +4,7 @@ import { Pas } from "@/components/obchod/Hlavicka";
 import Karta from "@/components/obchod/Karta";
 import Uvod from "@/components/obchod/Uvod";
 import { nahled, kategorie, najdiProdukt, produkty } from "@/lib/obchod/produkty";
+import { moznosti } from "@/lib/obchod/server/nastaveni";
 import { cz } from "@/lib/obchod/typo";
 import { branches } from "@/lib/pobocky";
 
@@ -32,7 +33,7 @@ const KROKY = [
   {
     n: "03",
     nadpis: "Pošleme",
-    text: "Na výdejní místo, kurýrem domů, nebo si objednávku vyzvednete na prodejně.",
+    text: "Kurýrem domů, na výdejní místo, nebo si objednávku vyzvednete na prodejně.",
   },
 ];
 
@@ -182,7 +183,11 @@ export default function Domov() {
                   {k.nadpis}
                 </h3>
                 <p className="mt-2 text-lg leading-relaxed text-cream/75">
-                  {cz(k.text)}
+                  {cz(
+                    k.n === "03" && moznosti().vydejna === false
+                      ? "Kurýrem domů, nebo si objednávku vyzvednete na prodejně."
+                      : k.text,
+                  )}
                 </p>
               </div>
             ))}

@@ -25,7 +25,7 @@ export default function DopravaAPlatba() {
         {
           nadpis: "Doprava",
           obsah: [
-            DOPRAVY.map((d) => `${d.nazev}: ${cena(d.cena)}. ${d.popis}.`),
+            DOPRAVY.filter((d) => d.id !== "vydejna" || m.vydejna !== false).map((d) => `${d.nazev}: ${cena(d.cena)}. ${d.popis}.`),
             `Od ${kc(DOPRAVA_ZDARMA_OD)} je doprava zdarma.`,
             ...(m.vekOnline
               ? []

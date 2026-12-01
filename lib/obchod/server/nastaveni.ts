@@ -19,6 +19,7 @@
 //   ZASILKOVNA_API_HESLO, ZASILKOVNA_ODESILATEL   podání zásilek ze správy (zasilkovna.ts)
 //   OBCHOD_OSTRY       „1“ = ostrý provoz: zmizí poznámky Návrh a všechno
 //                      ukázkové (zkušební platba, zkušební ověření věku) se vypne
+//   OBCHOD_BEZ_VYDEJEN  „1“ = dočasně nenabízet výdejní místa Zásilkovny
 //   OBCHOD_INDEXOVAT   „1“ = pustit vyhledávače (jen v ostrém provozu)
 
 import type { Moznosti } from "../objednavka";
@@ -55,4 +56,5 @@ export const moznosti = (): Moznosti => ({
   karta: !nastaveni.ostry || nastaveni.brana === "gopay",
   prevod: !nastaveni.ostry || Boolean(nastaveni.iban),
   vekOnline: !nastaveni.ostry || nastaveni.vek === "over18",
+  vydejna: e.OBCHOD_BEZ_VYDEJEN !== "1",
 });
