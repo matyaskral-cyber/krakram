@@ -1,6 +1,10 @@
+"use client";
+
+import { useOstry } from "./Rezim";
+
 // Poznámka viditelná jen v návrhu: říká, co je zatím ukázkové a co se zapne
-// až s ostrým účtem (brána, ověření věku, mapa výdejen). Před spuštěním
-// stačí vyhledat <Navrh> a všechny výskyty smazat.
+// až s ostrým účtem (brána, ověření věku, mapa výdejen). V ostrém provozu
+// (OBCHOD_OSTRY=1) se nevykreslí vůbec.
 export default function Navrh({
   children,
   tmavy,
@@ -10,6 +14,7 @@ export default function Navrh({
   tmavy?: boolean;
   className?: string;
 }) {
+  if (useOstry()) return null;
   return (
     <p
       className={`rounded-xl border border-dashed px-3 py-2 !text-sm !leading-snug ${

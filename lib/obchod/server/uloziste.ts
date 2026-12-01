@@ -7,6 +7,7 @@
 // Bez databáze: celá objednávka je jen v podepsané cookie zákazníka. Stačí to
 // na předvedení nákupu, ne na ostrý provoz.
 
+import { DOMENA } from "@/lib/obchod/znacka";
 import { randomInt } from "node:crypto";
 import { cookies } from "next/headers";
 import type { Objednavka } from "../objednavka";
@@ -95,13 +96,27 @@ export async function seznam(kolik = 100): Promise<Objednavka[]> {
 
 // Brzda proti zneužití (třeba rozesílání potvrzení na cizí e-maily):
 // nejvýš `max` pokusů za hodinu z jedné adresy. Bez databáze nebrzdí.
-export async function vLimitu(req: Request, co: string, max: number) {
-  if (!dbZapnuta()) return true;
-  const ip = (req.headers.get("x-forwarded-for") ?? "?").split(",")[0].trim();
-  const k = `kk:limit:${co}:${otisk(ip)}:${Math.floor(Date.now() / 3600e3)}`;
+// Adresu bereme z hlavičky, kterou nastavuje hosting (x-real-ip), ne z první
+// položky x-forwarded-for, tu si může odesílatel napsat sám.
+async function pocitadlo(klic: string, max: number) {
+  const k = `kk:limit:${klic}:${Math.floor(Date.now() / 3600e3)}`;
   const n = await db<number>("INCR", k);
   if (n === 1) await db("EXPIRE", k, 3700);
   return n <= max;
+}
+
+export async function vLimitu(req: Request, co: string, max: number) {
+  if (!dbZapnuta()) return true;
+  const ip =
+    req.headers.get("x-real-ip") ??
+    (req.headers.get("x-forwarded-for") ?? "?").split(",").pop()!.trim();
+  return pocitadlo(`${co}:${otisk(ip)}`, max);
+}
+
+// Strop pro všechny dohromady, nezávisle na adrese (hádání hesla do správy).
+export async function vLimituCelkem(co: string, max: number) {
+  if (!dbZapnuta()) return true;
+  return pocitadlo(`${co}:vse`, max);
 }
 
 // Požadavek musí přijít z našeho webu, ne z cizí stránky.
@@ -117,7 +132,23 @@ export function zNasehoWebu(req: Request) {
 }
 
 // Adresa, pod kterou zákazník web vidí (za proxy Vercelu není v req.url).
+// Adresa webu do odkazů v e-mailech a přesměrování. Hlavičce Host věříme jen
+// tehdy, když je to některá z našich domén; jinak by šlo podstrčit cizí adresu
+// a dostat přes ni odkaz s klíčem k objednávce.
 export function zaklad(req: Request) {
-  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
-  return `${jeHttps(req) ? "https" : "http"}://${host}`;
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "";
+  if (process.env.NODE_ENV !== "production")
+    return `${jeHttps(req) ? "https" : "http"}://${host}`;
+  const e = process.env;
+  const nase = [
+    DOMENA,
+    `www.${DOMENA}`,
+    "krakram.com",
+    "www.krakram.com",
+    e.VERCEL_URL,
+    e.VERCEL_BRANCH_URL,
+    e.VERCEL_PROJECT_PRODUCTION_URL,
+  ];
+  if (nase.includes(host.toLowerCase())) return `https://${host.toLowerCase()}`;
+  return `https://${e.VERCEL_ENV === "preview" && e.VERCEL_URL ? e.VERCEL_URL : DOMENA}`;
 }

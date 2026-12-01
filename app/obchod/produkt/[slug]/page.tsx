@@ -3,8 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Karta, { Etiketa } from "@/components/obchod/Karta";
+import Galerie from "@/components/obchod/Galerie";
 import Nakup from "@/components/obchod/Nakup";
+import { PLATBA_NA_PRODEJNE } from "@/lib/obchod/objednavka";
 import { najdiKategorii, najdiProdukt, produkty } from "@/lib/obchod/produkty";
+import { moznosti } from "@/lib/obchod/server/nastaveni";
 import { cz } from "@/lib/obchod/typo";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -55,9 +58,11 @@ export default async function Detail({ params }: Props) {
   ].slice(0, 4);
 
   const jistoty = [
-    ["Skladem", "odchází nejpozději další pracovní den"],
+    p.brzy
+      ? ["Brzy", "cenu a dostupnost doplníme"]
+      : ["Skladem", "odchází nejpozději další pracovní den"],
     p.vek === "online"
-      ? ["18+", "věk ověříte v pokladně, nebo na prodejně"]
+      ? ["18+", "věk ověříte přímo v pokladně"]
       : ["Sběratelské", "není určeno ke konzumaci"],
     ["Odběr zdarma", "na všech pěti prodejnách"],
   ];
@@ -75,7 +80,9 @@ export default async function Detail({ params }: Props) {
           >
             {p.znacka}
           </span>
-          {p.foto ? (
+          {p.foto && p.fotky?.length ? (
+            <Galerie foto={p.foto} fotky={p.fotky} nazev={p.nazev} znacka={p.znacka} />
+          ) : p.foto ? (
             <Image
               unoptimized
               src={p.foto}
@@ -130,7 +137,12 @@ export default async function Detail({ params }: Props) {
           )}
 
           <div className="mt-8">
-            <Nakup produkt={p} />
+            <Nakup
+              produkt={p}
+              nedostupne={
+                p.vek === "online" && !moznosti().vekOnline && !PLATBA_NA_PRODEJNE
+              }
+            />
           </div>
 
           <ul className="mt-8 grid gap-2 sm:grid-cols-3">
@@ -242,7 +254,7 @@ export default async function Detail({ params }: Props) {
           <Rozbalit nadpis="Doprava a platba">
             <p>
               {cz(
-                "Výdejní místo, kurýr na adresu, nebo vyzvednutí na prodejně zdarma. Zaplatíte kartou, převodem přes QR kód, nebo až u pultu při vyzvednutí.",
+                "Výdejní místo, kurýr na adresu, nebo vyzvednutí na prodejně zdarma. Platí se předem.",
               )}
             </p>
             <p>
@@ -258,7 +270,7 @@ export default async function Detail({ params }: Props) {
           <Rozbalit nadpis="Ověření věku">
             <p>
               {cz(
-                "Tohle zboží prodáme jen tomu, komu už bylo 18. Když platíte kartou nebo převodem, ověříte si věk v pokladně bankovní identitou nebo dokladem, trvá to asi minutu a stačí to jednou. Když platíte až na prodejně, ukážete občanku u pultu.",
+                "Tohle zboží prodáme jen tomu, komu už bylo 18. Věk si ověříte v pokladně bankovní identitou nebo dokladem, trvá to asi minutu a stačí to jednou.",
               )}
             </p>
             <p>

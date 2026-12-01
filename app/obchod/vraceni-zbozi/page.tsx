@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Navrh from "@/components/obchod/Navrh";
 import Stranka from "@/components/obchod/Stranka";
-import { kontaktRadek, prodavajiciRadek } from "@/lib/obchod/znacka";
+import { ADRESA_VRACENI, kontaktRadek, prodavajiciRadek } from "@/lib/obchod/znacka";
 
 export const metadata: Metadata = { title: "Vrácení a reklamace" };
 
@@ -30,8 +30,9 @@ export default function Vraceni() {
           nadpis: "Kam psát",
           obsah: [
             kontaktRadek
-              ? `${kontaktRadek}. Zboží posílejte na adresu prodávajícího.`
+              ? `${kontaktRadek}.`
               : "Kontakt doplníme před spuštěním.",
+            `Zboží posílejte na adresu: ${ADRESA_VRACENI}. Na dobírku ho nepřebíráme.`,
             `Prodávající: ${prodavajiciRadek}.`,
           ],
         },

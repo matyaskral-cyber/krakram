@@ -10,9 +10,9 @@ export default function Paticka() {
       <div className="mx-auto max-w-[86rem] px-4 pb-10 pt-16 md:px-8 md:pt-24">
         <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <Logo className="text-5xl text-lime" />
+            <Logo dvaRadky className="text-4xl text-lime" />
             <p className="mt-6 max-w-xs text-base leading-relaxed text-cream/70">
-              CBD květy, Canapuff a{"\u00a0"}sběratelské rostliny. Pošleme, nebo
+              Herb High, Canapuff a{"\u00a0"}sběratelské rostliny. Pošleme, nebo
               si objednávku vyzvednete.
             </p>
           </div>
@@ -70,8 +70,8 @@ export default function Paticka() {
               18+
             </span>
             <p className="max-w-xl text-sm leading-relaxed text-cream/70">
-              Prodej zboží Canapuff osobám mladším 18 let je zakázán, věk
-              ověřujeme v{"\u00a0"}pokladně nebo při osobním odběru.
+              Prodej zboží označeného 18+ osobám mladším 18 let je zakázán, věk
+              ověřujeme v{"\u00a0"}pokladně.
             </p>
           </div>
           <p className="text-sm text-cream/60">

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { cenaOd, kc, najdiProdukt, type Produkt } from "@/lib/obchod/produkty";
+import { nahled, cenaOd, kc, najdiProdukt, type Produkt } from "@/lib/obchod/produkty";
 import { useKosik } from "./Kosik";
 
 // Co se střídá na podstavci. `dno` = kolik procent výšky fotky je pod
@@ -11,7 +11,7 @@ import { useKosik } from "./Kosik";
 // `vyska` = zvětšení od paty.
 const VYSTAVA: { slug: string; stitek: string; dno: number; vyska: number }[] =
   [
-    { slug: "cbd-kvet", stitek: "CBD květ", dno: 2.4, vyska: 1 },
+    { slug: "herb-high-cherry-crumble", stitek: "Herb High", dno: 2.4, vyska: 1 },
     { slug: "t9hc-kvet-balanced", stitek: "Květy", dno: 9.5, vyska: 1 },
     {
       slug: "9h-hhcp-joint-laughing-buddha",
@@ -19,8 +19,8 @@ const VYSTAVA: { slug: string; stitek: string; dno: number; vyska: number }[] =
       dno: 9.5,
       vyska: 1.06,
     },
-    { slug: "vape-gorilla-kush", stitek: "Vapy", dno: 9.5, vyska: 1.06 },
-    { slug: "kava-kava-borongoru", stitek: "Kava kava", dno: 9.5, vyska: 1 },
+    { slug: "vape-gorilla-kush", stitek: "Terpeny", dno: 9.5, vyska: 1.06 },
+    { slug: "kava-kava-damu", stitek: "Kava kava", dno: 9.5, vyska: 1 },
   ];
 const POLOZKY = VYSTAVA.map((v) => ({
   ...v,
@@ -136,11 +136,19 @@ function Nabidka({ p, kompaktni }: { p: Produkt; kompaktni?: boolean }) {
       <span
         className={`shrink-0 font-extrabold tabular-nums text-cream ${kompaktni ? "text-base" : "text-xl"}`}
       >
-        {vice && <span className="text-sm font-medium text-cream/60">od </span>}
-        {kc(cenaOd(p))}
+        {p.brzy ? (
+          "Brzy"
+        ) : (
+          <>
+            {vice && <span className="text-sm font-medium text-cream/60">od </span>}
+            {kc(cenaOd(p))}
+          </>
+        )}
       </span>
       <button
         type="button"
+        disabled={p.brzy}
+        hidden={p.brzy}
         onClick={() => pridej(p.slug, p.varianty[0].id)}
         className={`shrink-0 rounded-full bg-lime font-bold text-pine transition-transform hover:scale-105 active:scale-95 ${
           kompaktni ? "px-4 py-2.5 text-sm" : "px-6 py-3.5 text-base"
@@ -185,7 +193,7 @@ function Prepinac({
           >
             <Image
               unoptimized
-              src={p.produkt.foto!}
+              src={nahled(p.produkt.foto!)}
               alt=""
               fill
               sizes="64px"

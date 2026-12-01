@@ -3,8 +3,7 @@ import Link from "next/link";
 import { Pas } from "@/components/obchod/Hlavicka";
 import Karta from "@/components/obchod/Karta";
 import Uvod from "@/components/obchod/Uvod";
-import UvodFoto from "@/components/obchod/UvodFoto";
-import { kategorie, najdiProdukt, produkty } from "@/lib/obchod/produkty";
+import { nahled, kategorie, najdiProdukt, produkty } from "@/lib/obchod/produkty";
 import { cz } from "@/lib/obchod/typo";
 import { branches } from "@/lib/pobocky";
 
@@ -12,18 +11,18 @@ const VYBER = [
   "t9hc-kvet-balanced",
   "9h-hhcp-joint-laughing-buddha",
   "vape-gorilla-kush",
-  "cbd-kvet",
+  "herb-high-orange-biscuit",
   "t8hc-kvet-gorilla-power",
   "thp420-joint-amnesia",
   "vape-jungle-monkey",
-  "kava-kava-borongoru",
+  "kava-kava-damu",
 ].map((s) => najdiProdukt(s)!);
 
 const KROKY = [
   {
     n: "01",
     nadpis: "Vyberete",
-    text: "V e-shopu je jen to, co opravdu leží ve skladu. Nic na objednávku, žádné čekání na dodavatele.",
+    text: "Co jde dát do košíku, leží ve skladu. Zboží označené Brzy teprve chystáme a objednat zatím nejde.",
   },
   {
     n: "02",
@@ -40,15 +39,15 @@ const KROKY = [
 const DOTAZY = [
   {
     q: "Jak ověřujete věk?",
-    a: "Jen u zboží Canapuff. Když platíte kartou nebo převodem, ověříte si věk v pokladně bankovní identitou nebo dokladem a stačí to jednou. Když platíte až na prodejně, ukážete občanku u pultu.",
+    a: "U zboží označeného 18+, tedy u řad Herb High, Canapuff, Terpeny a Syringe. Věk si ověříte v pokladně bankovní identitou nebo dokladem a stačí to jednou. U kavy a kanny se věk neověřuje.",
   },
   {
     q: "Můžu si objednávku vyzvednout?",
-    a: "Ano. V pokladně vyberte osobní odběr a prodejnu. Jakmile bude nachystáno, napíšeme vám e-mail.",
+    a: "Ano. V pokladně vyberte osobní odběr a prodejnu. Platí se předem převodem; jakmile bude nachystáno, napíšeme vám e-mail.",
   },
   {
     q: "Jak se dá zaplatit?",
-    a: "Kartou, převodem přes QR kód, nebo až na prodejně, když si objednávku vyzvednete. Na dobírku neposíláme.",
+    a: "Převodem. Po odeslání objednávky dostanete QR kód s částkou a variabilním symbolem, který naskenujete v bankovní aplikaci. Platbu kartou chystáme. Na dobírku neposíláme.",
   },
   {
     q: "Kdy to dorazí?",
@@ -57,20 +56,14 @@ const DOTAZY = [
 ];
 
 // Rozložení dlaždic kategorií (bento) na širokém displeji.
-const BENTO = [
-  "lg:col-span-5 lg:row-span-2",
-  "lg:col-span-4",
-  "lg:col-span-3",
-  "lg:col-span-3",
-  "lg:col-span-4",
-];
+// Tři sloupce v řadách, na mobilu dva sloupce; sedmá dlaždice přes celou šířku.
+const BENTO = [...Array<string>(6).fill("lg:col-span-4"), "lg:col-span-12"];
 
-// Úvodní stránka e-shopu. `foto` = verze B (úvod s jednou fotkou), jinak
-// verze A (živý pult s přepínáním produktů).
-export default function Domov({ foto }: { foto?: boolean }) {
+// Úvodní stránka e-shopu s živým pultem (přepínání produktů).
+export default function Domov() {
   return (
     <>
-      {foto ? <UvodFoto /> : <Uvod />}
+      <Uvod />
 
       <div className="mt-4 md:mt-6">
         <Pas />
@@ -95,9 +88,7 @@ export default function Domov({ foto }: { foto?: boolean }) {
               key={k.id}
               href={`/obchod/sortiment?k=${k.id}`}
               style={{ "--c": k.barva } as React.CSSProperties}
-              className={`group relative flex min-h-[13rem] flex-col-reverse overflow-hidden sm:flex-row rounded-[1.75rem] bg-[color-mix(in_srgb,var(--c)_78%,#F7F4EF)] transition-transform duration-300 hover:-translate-y-1 ${
-                i === 0 ? "col-span-2 min-h-[16rem]" : ""
-              } ${BENTO[i]}`}
+              className={`group relative flex min-h-[13rem] flex-col-reverse overflow-hidden sm:flex-row rounded-[1.75rem] bg-[color-mix(in_srgb,var(--c)_78%,#F7F4EF)] transition-transform duration-300 hover:-translate-y-1 ${BENTO[i] ?? "lg:col-span-4"}`}
             >
               {/* Text a fotka jsou vedle sebe ve sloupcích, takže se nikdy nepřekryjí. */}
               <div className="flex min-w-0 flex-col justify-between p-4 sm:flex-1 sm:p-5 md:p-7">
@@ -127,7 +118,7 @@ export default function Domov({ foto }: { foto?: boolean }) {
                 >
                   <Image
                     unoptimized
-                    src={k.foto}
+                    src={nahled(k.foto)}
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 20vw, 30vw"

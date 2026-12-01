@@ -11,6 +11,8 @@ export type StavVeku = {
   ukazka: boolean;
   // veřejný klíč widgetu ostré služby
   klic?: string;
+  // co je v pokladně zapojené
+  moznosti?: import("@/lib/obchod/objednavka").Moznosti;
 };
 
 const datum = (iso?: string) =>
@@ -59,34 +61,60 @@ function Over18({
   hotovo: (s: StavVeku) => void;
 }) {
   const obal = useRef<HTMLDivElement>(null);
+  const [zprava, setZprava] = useState("");
+  // Skript widgetu se smí spustit jen jednou. `hotovo` se s každým
+  // překreslením pokladny mění, proto se drží stranou v odkazu.
+  const hotovoRef = useRef(hotovo);
+  hotovoRef.current = hotovo;
   useEffect(() => {
     const skript = document.createElement("script");
     skript.src = "https://api.over18.cz/clientApi.js";
     skript.async = true;
     document.body.appendChild(skript);
     let odeslano = "";
+    let bezi = false;
     const hlidac = window.setInterval(async () => {
       const kod =
         document.querySelector<HTMLInputElement>('[name="over18-response"]')
           ?.value ?? "";
-      if (!kod || kod === odeslano) return;
-      odeslano = kod;
-      const odpoved = await fetch("/api/obchod/vek/over18", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ kod }),
-      });
-      const novy = await odpoved.json();
-      if (novy.overeno) hotovo(novy);
+      if (!kod || kod === odeslano || bezi) return;
+      bezi = true;
+      try {
+        const odpoved = await fetch("/api/obchod/vek/over18", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ kod }),
+        });
+        const novy = await odpoved.json();
+        odeslano = kod;
+        if (novy.overeno) hotovoRef.current(novy);
+        else
+          setZprava(
+            novy.chyba ??
+              "Ověření se nepodařilo potvrdit. Zkuste to prosím znovu, nebo zvolte jiný způsob.",
+          );
+      } catch {
+        // spojení vypadlo: stejný kód zkusíme při dalším tiknutí znovu
+      } finally {
+        bezi = false;
+      }
     }, 1000);
     return () => {
       window.clearInterval(hlidac);
       skript.remove();
     };
-  }, [hotovo]);
+  }, []);
   return (
     <div ref={obal} className="mt-4">
       <div className="over18" data-apikey={klic} />
+      {zprava && (
+        <p
+          role="alert"
+          className="mt-4 rounded-2xl bg-[#F4C7B8] px-4 py-3 !text-base font-semibold !leading-snug text-[#5A1A0A]"
+        >
+          {zprava}
+        </p>
+      )}
     </div>
   );
 }
@@ -167,13 +195,21 @@ export default function OvereniVeku({
           : "Část košíku prodáme jen tomu, komu už bylo 18."}
       </p>
       <p className="mt-1 !text-base !leading-snug text-ink-soft">
-        Ověříte to tady, zabere to asi minutu a stačí to jednou. Nechcete
-        nic ověřovat online? Zvolte vyzvednutí a platbu na prodejně, tam
-        stačí ukázat doklad u pultu.
+        Ověříte to tady, zabere to asi minutu a stačí to jednou.
       </p>
 
       {stav.klic ? (
-        <Over18 klic={stav.klic} hotovo={zmen} />
+        <>
+          <p className="mt-4 !text-base font-bold">
+            Klikněte na políčko níže a vyberte, čím se ověříte.
+          </p>
+          <p className="!text-sm !leading-snug text-ink-muted">
+            Bankovní identita, MojeID nebo doklad totožnosti. Přihlášení se
+            otevře v novém okně; kdyby se neotevřelo, povolte v prohlížeči
+            vyskakovací okna.
+          </p>
+          <Over18 klic={stav.klic} hotovo={zmen} />
+        </>
       ) : (
         <>
           <div

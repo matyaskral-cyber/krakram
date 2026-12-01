@@ -1,13 +1,14 @@
+import { nastaveni } from "@/lib/obchod/server/nastaveni";
 import { jeUkazkova } from "@/lib/obchod/server/platba";
 import { zmenPlatbu } from "@/lib/obchod/server/stav";
 import { nacti, zaklad, zNasehoWebu } from "@/lib/obchod/server/uloziste";
 
 export const dynamic = "force-dynamic";
 
-// Výsledek z ukázkové brány. S ostrou bránou tahle cesta neexistuje —
+// Výsledek z ukázkové brány. V ostrém provozu tahle cesta neexistuje —
 // jinak by si objednávku „zaplatil“ kdokoli jedním požadavkem.
 export async function POST(req: Request) {
-  if (!jeUkazkova() || !zNasehoWebu(req))
+  if (nastaveni.ostry || !jeUkazkova() || !zNasehoWebu(req))
     return new Response("Nedostupné.", { status: 404 });
 
   const data = await req.formData();

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { kc } from "@/lib/obchod/produkty";
+import { nastaveni } from "@/lib/obchod/server/nastaveni";
 import { jeUkazkova } from "@/lib/obchod/server/platba";
 import { nacti } from "@/lib/obchod/server/uloziste";
 
@@ -15,7 +16,7 @@ export default async function UkazkovaBrana({
 }: {
   searchParams: Promise<{ c?: string }>;
 }) {
-  if (!jeUkazkova()) notFound();
+  if (nastaveni.ostry || !jeUkazkova()) notFound();
   const { c = "" } = await searchParams;
   const o = await nacti(c);
 

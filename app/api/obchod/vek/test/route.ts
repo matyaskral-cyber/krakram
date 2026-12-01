@@ -4,10 +4,10 @@ import { ulozVek, zapomenVek } from "@/lib/obchod/server/vek";
 
 export const dynamic = "force-dynamic";
 
-// Ukázkové ověření věku. Jakmile je zapnutý ostrý poskytovatel, tahle cesta
-// přestane existovat — jinak by si věk „ověřil“ kdokoli jedním požadavkem.
+// Ukázkové ověření věku. V ostrém provozu nebo se zapnutým poskytovatelem
+// tahle cesta přestane existovat — jinak by si věk „ověřil“ kdokoli jedním požadavkem.
 export async function POST(req: Request) {
-  if (nastaveni.vek !== "test" || !zNasehoWebu(req))
+  if (nastaveni.ostry || nastaveni.vek !== "test" || !zNasehoWebu(req))
     return Response.json({ chyba: "Nedostupné." }, { status: 404 });
 
   const t = await req.json().catch(() => ({}));

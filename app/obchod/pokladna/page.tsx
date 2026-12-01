@@ -8,14 +8,14 @@ import Navrh from "@/components/obchod/Navrh";
 import OvereniVeku, { type StavVeku } from "@/components/obchod/OvereniVeku";
 import VyberVydejny from "@/components/obchod/VyberVydejny";
 import {
-  DOPRAVY,
-  platbyPro,
   spocitej,
+  VSE,
+  type Moznosti,
   type DopravaId,
   type PlatbaId,
   type Pozadavek,
 } from "@/lib/obchod/objednavka";
-import { DOPRAVA_ZDARMA_OD, kc } from "@/lib/obchod/produkty";
+import { nahled, DOPRAVA_ZDARMA_OD, kc } from "@/lib/obchod/produkty";
 import { branches } from "@/lib/pobocky";
 
 const PRODEJNY = branches.filter((b) => b.status === "open");
@@ -166,44 +166,74 @@ export default function Pokladna() {
   const [chyba, setChyba] = useState("");
   const [odesila, setOdesila] = useState(false);
   const [hotovo, setHotovo] = useState(false);
+  const [mapa, setMapa] = useState(0);
+  // přihlášený zákazník: předvyplněné údaje a případná sleva na první nákup
+  const [ucet, setUcet] = useState<{
+    zapnuto?: boolean;
+    prihlasen: boolean;
+    jmeno?: string;
+    prijmeni?: string;
+    email?: string;
+    telefon?: string;
+    sleva?: number;
+    kredit?: number;
+  } | null>(null);
+  // Doprava není vybraná předem: zákazník na ni musí kliknout, a u Zásilkovny
+  // se mu tím rovnou otevře mapa výdejen.
+  const [dv, setDv] = useState(false);
 
   useEffect(() => {
     try {
       const ulozeno = sessionStorage.getItem(KLIC);
       if (ulozeno) setF({ ...PRAZDNY, ...JSON.parse(ulozeno) });
+      setDv(sessionStorage.getItem(KLIC + "-dv") === "1");
     } catch {}
     setObnoveno(true);
+    fetch("/api/obchod/ucet")
+      .then((r) => r.json())
+      .then((u) => {
+        setUcet(u);
+        // údaje z účtu doplní jen prázdná pole
+        if (u.prihlasen)
+          setF((s) => ({
+            ...s,
+            jmeno: s.jmeno || u.jmeno || "",
+            prijmeni: s.prijmeni || u.prijmeni || "",
+            email: s.email || u.email || "",
+            telefon: s.telefon || u.telefon || "",
+          }));
+      })
+      .catch(() => setUcet({ prihlasen: false }));
     fetch("/api/obchod/vek")
       .then((r) => r.json())
       .then(setVek)
-      .catch(() => setVek({ overeno: false, ukazka: true }));
+      .catch(() => setVek({ overeno: false, ukazka: false }));
   }, []);
 
   useEffect(() => {
     if (!obnoveno) return;
     try {
       sessionStorage.setItem(KLIC, JSON.stringify(f));
+      sessionStorage.setItem(KLIC + "-dv", dv ? "1" : "0");
     } catch {}
-  }, [f, obnoveno]);
+  }, [f, dv, obnoveno]);
 
   const zmen = (cast: Partial<Formular>) => {
     setChyba("");
-    setF((stare) => {
-      const nove = { ...stare, ...cast };
-      // Platba, kterou nová doprava neumí, se přepne na první dostupnou.
-      const mozne = platbyPro(nove.doprava);
-      if (!mozne.some((p) => p.id === nove.platba)) nove.platba = mozne[0].id;
-      return nove;
-    });
+    setF((stare) => ({ ...stare, ...cast }));
   };
 
+  // Co je zapojené, řekne server. Dopravu nebo platbu, která dostupná není,
+  // výpočet sám přepne na první dostupnou.
+  const m: Moznosti = vek?.moznosti ?? VSE;
   const v = useMemo(
-    () => spocitej(k.polozky, f.doprava, f.platba),
-    [k.polozky, f.doprava, f.platba],
+    () => spocitej(k.polozky, f.doprava, f.platba, m, ucet?.sleva ?? 0, ucet?.kredit ?? 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [k.polozky, f.doprava, f.platba, m.karta, m.prevod, m.vekOnline, ucet?.sleva, ucet?.kredit],
   );
 
   if (hotovo) return <Prazdno nadpis="Vteřinku" text="Zakládáme objednávku…" />;
-  if (!k.nacteno) return <div className="min-h-[60vh]" />;
+  if (!k.nacteno || !vek) return <div className="min-h-[60vh]" />;
   if (v.radky.length === 0) return <Prazdno nadpis="Košík je prázdný" />;
 
   const vstup = (klic: keyof Formular) => ({
@@ -214,12 +244,17 @@ export default function Pokladna() {
 
   const odesli = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!dv && !v.nelze) {
+      setChyba("Vyberte prosím dopravu.");
+      document.getElementById("doprava")?.scrollIntoView({ block: "start" });
+      return;
+    }
     if (v.overitVek && !vek?.overeno) {
       setChyba("Ještě zbývá ověřit věk, je to poslední krok.");
       document.getElementById("vek")?.scrollIntoView({ block: "center" });
       return;
     }
-    if (f.doprava === "vydejna" && !f.misto.trim()) {
+    if (v.d.id === "vydejna" && !f.misto.trim()) {
       setChyba("Vyberte prosím výdejní místo.");
       document.getElementById("doprava")?.scrollIntoView({ block: "start" });
       return;
@@ -228,11 +263,11 @@ export default function Pokladna() {
     setChyba("");
     const pozadavek: Pozadavek = {
       polozky: k.polozky,
-      doprava: f.doprava,
-      platba: f.platba,
-      misto: f.doprava === "odber" ? f.pobocka : f.misto,
+      doprava: v.d.id,
+      platba: v.p.id,
+      misto: v.d.id === "odber" ? f.pobocka : f.misto,
       adresa:
-        f.doprava === "kuryr"
+        v.d.id === "kuryr"
           ? { ulice: f.ulice, mesto: f.mesto, psc: f.psc }
           : undefined,
       zakaznik: {
@@ -255,6 +290,7 @@ export default function Pokladna() {
       setHotovo(true);
       k.vyprazdni();
       sessionStorage.removeItem(KLIC);
+      sessionStorage.removeItem(KLIC + "-dv");
       window.location.assign(data.dalsi);
     } catch (err) {
       setChyba(
@@ -279,27 +315,48 @@ export default function Pokladna() {
         <div>
           <Krok n={1} nadpis="Doprava" id="doprava">
             <div className="grid gap-2">
-              {DOPRAVY.map((x) => (
+              {v.dopravy.map((x) => (
                 <Volba
                   key={x.id}
-                  aktivni={x.id === f.doprava}
-                  vyber={() => zmen({ doprava: x.id })}
+                  aktivni={dv && x.id === v.d.id}
+                  vyber={() => {
+                    zmen({ doprava: x.id });
+                    setDv(true);
+                    // klik na Zásilkovnu rovnou otevře mapu výdejen
+                    if (x.id === "vydejna") setMapa((n) => n + 1);
+                  }}
                   nazev={x.nazev}
                   popis={x.popis}
                   cena={v.zbozi >= DOPRAVA_ZDARMA_OD ? 0 : x.cena}
                 />
               ))}
             </div>
+            {v.nelze ? (
+              <p className="!text-base !leading-snug text-ink-soft">
+                {v.jenPult
+                  ? "Zboží označené 18+ zatím objednat nejde, ověření věku teprve zapojujeme. Vyndejte ho prosím z košíku, zbytek objednávky pošleme."
+                  : "Objednávky teď nepřijímáme. Zkuste to prosím později."}
+              </p>
+            ) : (
+              v.jenPult && (
+                <p className="mt-3 !text-base !leading-snug text-ink-soft">
+                  Zboží označené 18+ zatím prodáváme jen s vyzvednutím a platbou
+                  na prodejně, kde obsluha ověří věk podle dokladu. Ostatní
+                  zboží posíláme, stačí ho objednat zvlášť.
+                </p>
+              )
+            )}
 
-            {f.doprava === "vydejna" && (
+            {dv && !v.nelze && v.d.id === "vydejna" && (
               <VyberVydejny
                 misto={f.misto}
                 zmen={(misto) => zmen({ misto })}
                 trida={pole}
+                otevrit={mapa}
               />
             )}
 
-            {f.doprava === "kuryr" && (
+            {dv && !v.nelze && v.d.id === "kuryr" && (
               <div className="mt-3 grid gap-3 sm:grid-cols-[2fr_1fr]">
                 <input
                   className={`${pole} sm:col-span-2`}
@@ -330,7 +387,7 @@ export default function Pokladna() {
               </div>
             )}
 
-            {f.doprava === "odber" && (
+            {dv && !v.nelze && v.d.id === "odber" && (
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {PRODEJNY.map((b) => (
                   <button
@@ -355,6 +412,20 @@ export default function Pokladna() {
           </Krok>
 
           <Krok n={2} nadpis="Kontakt">
+            {ucet?.zapnuto && !ucet.prihlasen && (
+              <p className="mb-4 rounded-2xl bg-cream-dark px-4 py-3 !text-base !leading-snug text-ink-soft">
+                Máte účet?{" "}
+                <Link href="/obchod/ucet?dal=/obchod/pokladna" className="font-bold text-ink underline underline-offset-4">
+                  Přihlaste se
+                </Link>
+                . Nový účet přinese slevu 10 % ze zboží na první nákup a věk stačí ověřit jednou.
+              </p>
+            )}
+            {ucet?.prihlasen && (
+              <p className="mb-4 !text-base text-ink-soft">
+                Přihlášen: <strong className="font-bold text-ink">{ucet.email}</strong>
+              </p>
+            )}
             <div className="grid gap-3 sm:grid-cols-2">
               <input
                 className={pole}
@@ -398,7 +469,7 @@ export default function Pokladna() {
 
           <Krok n={3} nadpis="Platba">
             <div className="grid gap-2">
-              {platbyPro(f.doprava).map((x) => (
+              {v.platby.map((x) => (
                 <Volba
                   key={x.id}
                   aktivni={x.id === v.p.id}
@@ -411,7 +482,7 @@ export default function Pokladna() {
             </div>
           </Krok>
 
-          {v.vekZbozi.length > 0 && (
+          {v.vekZbozi.length > 0 && !v.nelze && (
           <Krok n={4} nadpis="Ověření věku" id="vek">
             <OvereniVeku
               stav={vek}
@@ -443,7 +514,7 @@ export default function Pokladna() {
                   {x.produkt.foto && (
                     <Image
                       unoptimized
-                      src={x.produkt.foto}
+                      src={nahled(x.produkt.foto)}
                       alt=""
                       fill
                       sizes="64px"
@@ -472,10 +543,22 @@ export default function Pokladna() {
               <dt className="text-cream/70">Zboží</dt>
               <dd className="font-semibold tabular-nums">{kc(v.zbozi)}</dd>
             </div>
+            {v.sleva > 0 && (
+              <div className="flex justify-between gap-4">
+                <dt className="text-cream/70">Sleva za registraci</dt>
+                <dd className="font-semibold tabular-nums">−{kc(v.sleva)}</dd>
+              </div>
+            )}
+            {v.odmena > 0 && (
+              <div className="flex justify-between gap-4">
+                <dt className="text-cream/70">Odměna z kartičky</dt>
+                <dd className="font-semibold tabular-nums">−{kc(v.odmena)}</dd>
+              </div>
+            )}
             <div className="flex justify-between gap-4">
-              <dt className="text-cream/70">{v.d.nazev}</dt>
+              <dt className="text-cream/70">{dv ? v.d.nazev : "Doprava"}</dt>
               <dd className="font-semibold tabular-nums">
-                {v.doprava ? kc(v.doprava) : "Zdarma"}
+                {!dv ? "vyberte" : v.doprava ? kc(v.doprava) : "Zdarma"}
               </dd>
             </div>
             {v.platba > 0 && (
@@ -487,7 +570,7 @@ export default function Pokladna() {
             <div className="flex items-baseline justify-between gap-4 border-t border-cream/15 pt-4">
               <dt className="text-lg font-bold">Celkem</dt>
               <dd className="text-4xl font-extrabold tabular-nums text-lime">
-                {kc(v.celkem)}
+                {kc(dv ? v.celkem : v.celkem - v.doprava)}
               </dd>
             </div>
           </dl>
@@ -512,7 +595,7 @@ export default function Pokladna() {
             <span>
               Je mi 18 nebo víc a souhlasím s{" "}
               <Link
-                href="/obchodni-podminky"
+                href="/obchod/obchodni-podminky"
                 target="_blank"
                 className="font-bold text-cream underline underline-offset-2"
               >
@@ -533,14 +616,14 @@ export default function Pokladna() {
 
           <button
             type="submit"
-            disabled={odesila}
+            disabled={odesila || v.nelze}
             className="mt-5 w-full rounded-full bg-lime px-4 py-4 text-lg font-bold text-pine transition-transform hover:scale-[1.02] disabled:opacity-60 disabled:hover:scale-100"
           >
             {odesila ? "Odesíláme…" : TLACITKO[v.p.id]}
           </button>
           <p className="mt-3 text-center !text-sm text-cream/60">
             {v.p.id === "prodejna"
-              ? "Zboží vám podržíme tři pracovní dny."
+              ? "Zboží vám podržíme 7 dní."
               : "Odesláním vzniká objednávka zavazující k platbě."}
           </p>
           <Navrh tmavy className="mt-4">

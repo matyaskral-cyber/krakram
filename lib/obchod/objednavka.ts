@@ -15,7 +15,9 @@ export type DopravaId = "vydejna" | "kuryr" | "odber";
 export type PlatbaId = "karta" | "prevod" | "prodejna";
 
 export const MAX_KS = 20;
-// Kdo platí až u pultu, tomu věk ověří obsluha podle dokladu.
+// Platí se předem (karta, převod). Platba až u pultu je vypnutá; kdyby se
+// zapnula, věk by při ní ověřila obsluha podle dokladu.
+export const PLATBA_NA_PRODEJNE = false;
 export const REZERVACE_BEZ_OVERENI = true;
 
 export const DOPRAVY: {
@@ -74,14 +76,26 @@ export const PLATBY: {
   },
 ];
 
-export const platbyPro = (doprava: DopravaId) =>
-  PLATBY.filter((p) => p.doprava.includes(doprava));
+// Co je zapojené (viz server/nastaveni.ts). Co zapojené není, pokladna
+// nenabídne a server nepřijme.
+export type Moznosti = { karta: boolean; prevod: boolean; vekOnline: boolean };
+export const VSE: Moznosti = { karta: true, prevod: true, vekOnline: true };
+
+export const platbyPro = (doprava: DopravaId, m: Moznosti = VSE) =>
+  PLATBY.filter(
+    (p) =>
+      p.doprava.includes(doprava) &&
+      (p.id !== "prodejna" || PLATBA_NA_PRODEJNE) &&
+      (p.id !== "karta" || m.karta) &&
+      (p.id !== "prevod" || m.prevod),
+  );
 
 export function radky(polozky: Polozka[]): Radek[] {
   return polozky.flatMap((p) => {
     const produkt = najdiProdukt(p.slug);
     const v = produkt?.varianty.find((x) => x.id === p.varianta);
-    return produkt && v ? [{ ...p, produkt, v }] : [];
+    // zboží označené „brzy“ ještě objednat nejde
+    return produkt && v && !produkt.brzy ? [{ ...p, produkt, v }] : [];
   });
 }
 
@@ -89,28 +103,52 @@ export function spocitej(
   polozky: Polozka[],
   dopravaId: DopravaId,
   platbaId: PlatbaId,
+  m: Moznosti = VSE,
+  // sleva ze zboží v procentech (první nákup s účtem); určuje ji server
+  slevaProc = 0,
+  // koruny odměn z věrnostní kartičky, které má zákazník k dispozici
+  kreditKc = 0,
 ) {
   const r = radky(polozky);
   const zbozi = r.reduce((a, x) => a + x.ks * x.v.cena, 0);
-  const d = DOPRAVY.find((x) => x.id === dopravaId) ?? DOPRAVY[0];
-  const p =
-    platbyPro(d.id).find((x) => x.id === platbaId) ?? platbyPro(d.id)[0];
-  const doprava = zbozi >= DOPRAVA_ZDARMA_OD ? 0 : d.cena;
 
   // Zboží s kolkem: věk se ověřuje, ostatní je sběratelské a neověřuje se.
   const vekZbozi = r.filter((x) => x.produkt.vek === "online");
+  // Bez ověřovací služby jde zboží s kolkem jen přes pult: vyzvednutí
+  // a platba na prodejně, kde věk ověří obsluha podle dokladu. Když je
+  // i platba na prodejně vypnutá, takové zboží objednat nejde vůbec.
+  const jenPult = vekZbozi.length > 0 && !m.vekOnline;
+  const platbyK = (id: DopravaId) =>
+    platbyPro(id, m).filter((x) => !jenPult || x.id === "prodejna");
+  const dopravy = DOPRAVY.filter((x) => platbyK(x.id).length > 0);
+  // nelze = s tímhle košíkem a nastavením není jak objednat
+  const nelze = dopravy.length === 0;
+  const d = dopravy.find((x) => x.id === dopravaId) ?? dopravy[0] ?? DOPRAVY[0];
+  const platby = platbyK(d.id);
+  const p = platby.find((x) => x.id === platbaId) ?? platby[0] ?? PLATBY[0];
+  const doprava = zbozi >= DOPRAVA_ZDARMA_OD ? 0 : d.cena;
+  const sleva = slevaProc > 0 ? Math.round((zbozi * slevaProc) / 100) : 0;
+  // odměna pokryje nejvýš zboží, dopravu ne
+  const odmena = Math.max(0, Math.min(kreditKc, zbozi - sleva));
+
   // Rezervace s platbou u pultu: věk ověří obsluha, online krok odpadá.
   const naProdejne =
     REZERVACE_BEZ_OVERENI && d.id === "odber" && p.id === "prodejna";
 
   return {
     radky: r,
+    dopravy,
+    platby,
+    jenPult,
+    nelze,
     d,
     p,
     zbozi,
+    sleva,
+    odmena,
     doprava,
     platba: p.cena,
-    celkem: zbozi + doprava + p.cena,
+    celkem: zbozi - sleva - odmena + doprava + p.cena,
     vekZbozi,
     overitVek: vekZbozi.length > 0 && !naProdejne,
   };
@@ -131,7 +169,13 @@ export type Objednavka = {
   cislo: string;
   vytvoreno: string;
   polozky: Polozka[];
-  ceny: { zbozi: number; doprava: number; platba: number; celkem: number };
+  ceny: { zbozi: number; doprava: number; platba: number; celkem: number; sleva?: number; odmena?: number };
+  // účet zákazníka, pokud objednával přihlášený
+  ucet?: string;
+  // body připsané na věrnostní kartičku po zaplacení
+  body?: number;
+  // nákup byl dost velký na samolepku
+  samolepka?: boolean;
   doprava: {
     id: DopravaId;
     // výdejní místo, nebo slug prodejny u osobního odběru
@@ -151,6 +195,8 @@ export type Objednavka = {
   poznamka?: string;
   // Zapisuje obsluha ve správě: odesláno (nebo připraveno k vyzvednutí), zrušeno.
   vyrizeni?: { stav: "odeslano" | "zruseno"; kdy: string };
+  // Zásilka založená v Zásilkovně ze správy objednávek.
+  zasilka?: { id: string; carovyKod: string };
 };
 
 // To, co pokladna posílá na server.

@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { MAX_KS, radky, type Polozka } from "@/lib/obchod/objednavka";
-import { DOPRAVA_ZDARMA_OD, kc } from "@/lib/obchod/produkty";
+import { nahled, DOPRAVA_ZDARMA_OD, kc } from "@/lib/obchod/produkty";
+import { udalost } from "./Mereni";
 
 export { radky };
 
@@ -73,6 +74,7 @@ export function KosikProvider({ children }: { children: React.ReactNode }) {
             : [...stare, { slug, varianta, ks }];
         });
         setOtevreno(true);
+        udalost("kosik");
       },
       nastav: (slug, varianta, ks) =>
         setPolozky((stare) =>
@@ -234,7 +236,7 @@ function Supl() {
                     {x.produkt.foto && (
                       <Image
                         unoptimized
-                        src={x.produkt.foto}
+                        src={nahled(x.produkt.foto)}
                         alt=""
                         fill
                         sizes="80px"

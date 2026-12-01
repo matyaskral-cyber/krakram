@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
-import { Outfit } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import CookieConsent from "@/components/CookieConsent";
 import PobockyBanner from "@/components/PobockyBanner";
 
-const outfit = Outfit({
+// Písmo Outfit je přibalené v projektu (variabilní, řezy 100–900), aby
+// sestavení nezáviselo na stahování z Google Fonts.
+const outfit = localFont({
+  src: "./pismo/Outfit.ttf",
   variable: "--font-outfit",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "100 900",
+  display: "swap",
 });
 
 export const metadata: Metadata = {

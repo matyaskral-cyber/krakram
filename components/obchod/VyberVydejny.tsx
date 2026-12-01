@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Navrh from "./Navrh";
 
 const KLIC = process.env.NEXT_PUBLIC_ZASILKOVNA_KLIC;
@@ -32,12 +32,21 @@ export default function VyberVydejny({
   misto,
   zmen,
   trida,
+  otevrit = 0,
 }: {
   misto: string;
   zmen: (misto: string) => void;
   trida: string;
+  // zvýší se pokaždé, když zákazník klikne na dopravu Zásilkovnou:
+  // mapa se pak otevře sama, pokud ještě nemá vybráno
+  otevrit?: number;
 }) {
   const [chyba, setChyba] = useState(false);
+  const otevriRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    if (otevrit > 0 && !misto) otevriRef.current();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [otevrit]);
 
   if (!KLIC)
     return (
@@ -75,6 +84,8 @@ export default function VyberVydejny({
       setChyba(true);
     }
   };
+
+  otevriRef.current = otevri;
 
   return (
     <div className="mt-3">

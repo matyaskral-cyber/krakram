@@ -1,5 +1,5 @@
-// E-maily e-shopu přes Resend (resend.com), bez knihovny. Bez klíče se
-// neposílá nic. Chyba při odeslání nikdy neshodí objednávku, jen se zaloguje.
+// E-maily e-shopu přes SMTP vlastní schránky, nebo přes Resend (resend.com),
+// bez knihovny. Bez přístupu se neposílá nic. Chyba při odeslání nikdy neshodí objednávku, jen se zaloguje.
 
 import { ZNACKA } from "@/lib/obchod/znacka";
 import { DOPRAVY, PLATBY, radky, type Objednavka } from "../objednavka";
@@ -7,6 +7,8 @@ import { kc } from "../produkty";
 import { ucetCesky } from "../qr";
 import { branches } from "@/lib/pobocky";
 import { nastaveni } from "./nastaveni";
+import { posliSmtp, smtpZapnuto } from "./smtp";
+import { sledovani } from "./zasilkovna";
 import { klicObjednavky } from "./uloziste";
 
 const e = process.env;
@@ -17,13 +19,22 @@ const OBSLUHA = (e.OBCHOD_EMAIL_OBSLUHA || "")
   .map((x) => x.trim())
   .filter(Boolean);
 
-export const postaZapnuta = () => Boolean(e.RESEND_API_KEY && OD);
+// Odesílá se přes SMTP vlastní schránky (viz smtp.ts), nebo přes Resend.
+export const postaZapnuta = () => Boolean((smtpZapnuto() || e.RESEND_API_KEY) && OD);
 
 const h = (s: string) =>
   s.replace(/[&<>"]/g, (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[z]!);
 
 async function posli(komu: string[], predmet: string, html: string, odpovedet?: string) {
   if (!postaZapnuta() || komu.length === 0) return;
+  if (smtpZapnuto()) {
+    try {
+      await posliSmtp({ od: OD, komu, predmet, html, odpovedet });
+    } catch (chyba) {
+      console.error("[obchod] e-mail neodešel", chyba instanceof Error ? chyba.message : chyba);
+    }
+    return;
+  }
   try {
     const odpoved = await fetch(`${API}/emails`, {
       method: "POST",
@@ -68,7 +79,7 @@ function tabulka(o: Objednavka) {
   const zbozi = radky(o.polozky)
     .map((r) => radek(`${r.ks}× ${h(r.produkt.nazev)} (${h(r.v.nazev)})`, kc(r.ks * r.v.cena)))
     .join("");
-  return `<table style="width:100%;border-collapse:collapse;margin:16px 0;border-top:1px solid #ddd;border-bottom:1px solid #ddd">${zbozi}${radek("Doprava", o.ceny.doprava ? kc(o.ceny.doprava) : "zdarma")}${radek("Celkem", kc(o.ceny.celkem), true)}</table>`;
+  return `<table style="width:100%;border-collapse:collapse;margin:16px 0;border-top:1px solid #ddd;border-bottom:1px solid #ddd">${zbozi}${o.ceny.sleva ? radek("Sleva za registraci", `−${kc(o.ceny.sleva)}`) : ""}${o.ceny.odmena ? radek("Odměna z kartičky", `−${kc(o.ceny.odmena)}`) : ""}${radek("Doprava", o.ceny.doprava ? kc(o.ceny.doprava) : "zdarma")}${radek("Celkem", kc(o.ceny.celkem), true)}</table>`;
 }
 
 function obal(telo: string) {
@@ -79,7 +90,7 @@ function obal(telo: string) {
 }
 
 const tlacitko = (adresa: string, text: string) =>
-  `<p style="margin:24px 0"><a href="${adresa}" style="background:#1f4d3f;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:700;display:inline-block">${text}</a></p>`;
+  `<p style="margin:24px 0"><a href="${h(adresa)}" style="background:#1f4d3f;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:700;display:inline-block">${text}</a></p>`;
 
 function pokynyKPlatbe(o: Objednavka) {
   if (o.platba.stav === "zaplaceno") return "<p>Platbu máme, jdeme balit.</p>";
@@ -93,6 +104,54 @@ function pokynyKPlatbe(o: Objednavka) {
 }
 
 // Po odeslání objednávky: potvrzení zákazníkovi a upozornění obsluze.
+// --- účty zákazníků ---------------------------------------------------------
+
+export async function posliOvereniUctu(email: string, jmeno: string, adresa: string) {
+  await posli(
+    [email],
+    `Potvrďte svůj účet – ${ZNACKA}`,
+    obal(
+      `<h1 style="font-size:22px;margin:0 0 12px">Ještě jeden krok, ${h(jmeno)}</h1><p>Kliknutím potvrdíte, že je tenhle e-mail váš, a účet v e-shopu ${ZNACKA} začne platit. Odkaz platí 48 hodin.</p>${tlacitko(adresa, "Potvrdit účet")}<p style="color:#777;font-size:13px">Pokud jste se neregistrovali vy, e-mail prostě smažte. Bez potvrzení účet nevznikne.</p>`,
+    ),
+    OBSLUHA[0],
+  );
+}
+
+export async function posliZmenuHesla(email: string, adresa: string) {
+  await posli(
+    [email],
+    `Nové heslo – ${ZNACKA}`,
+    obal(
+      `<h1 style="font-size:22px;margin:0 0 12px">Nastavení nového hesla</h1><p>Někdo, nejspíš vy, požádal o nové heslo k účtu v e-shopu ${ZNACKA}. Odkaz platí dvě hodiny.</p>${tlacitko(adresa, "Nastavit nové heslo")}<p style="color:#777;font-size:13px">Pokud jste o to nežádali, e-mail smažte. Heslo zůstane stejné.</p>`,
+    ),
+    OBSLUHA[0],
+  );
+}
+
+// Registrace na e-mail, pod kterým už leží nepotvrzený účet: místo potvrzení
+// cizího hesla si majitel e-mailu nastaví vlastní.
+export async function posliDokonceniRegistrace(email: string, adresa: string) {
+  await posli(
+    [email],
+    `Dokončete registraci – ${ZNACKA}`,
+    obal(
+      `<h1 style="font-size:22px;margin:0 0 12px">Zbývá nastavit heslo</h1><p>Na tenhle e-mail už u nás byla rozpracovaná registrace. Aby byl účet jistě váš, nastavte si prosím heslo znovu; tím se účet zároveň potvrdí. Odkaz platí dvě hodiny.</p>${tlacitko(adresa, "Nastavit heslo a dokončit")}<p style="color:#777;font-size:13px">Pokud jste se neregistrovali vy, e-mail prostě smažte.</p>`,
+    ),
+    OBSLUHA[0],
+  );
+}
+
+export async function posliUcetUzExistuje(email: string, adresa: string) {
+  await posli(
+    [email],
+    `Účet už máte – ${ZNACKA}`,
+    obal(
+      `<h1 style="font-size:22px;margin:0 0 12px">Účet s tímhle e-mailem už existuje</h1><p>Někdo se právě pokusil zaregistrovat účet na váš e-mail. Účet už máte, stačí se přihlásit. Kdybyste zapomněli heslo, nastavíte si na přihlašovací stránce nové.</p>${tlacitko(adresa, "Přihlásit se")}`,
+    ),
+    OBSLUHA[0],
+  );
+}
+
 export async function posliNovou(o: Objednavka, web: string) {
   const platba = PLATBY.find((p) => p.id === o.platba.id)!;
   await Promise.all([
@@ -143,7 +202,7 @@ export async function posliOdeslano(o: Objednavka, web: string) {
       ? `Objednávka ${o.cislo} je připravená k vyzvednutí – ${ZNACKA}`
       : `Objednávka ${o.cislo} je na cestě – ${ZNACKA}`,
     obal(
-      `<h1 style="font-size:22px;margin:0 0 12px">${odber ? "Máte to připravené" : "Balík je na cestě"}</h1><p>Objednávka <strong>${o.cislo}</strong>.</p><p>${h(kam(o))}</p><p>${odber ? "Stavte se, až se vám to bude hodit." : "O doručení vám dá vědět dopravce."}</p>${tlacitko(odkaz(o, web), "Zobrazit objednávku")}`,
+      `<h1 style="font-size:22px;margin:0 0 12px">${odber ? "Máte to připravené" : "Balík je na cestě"}</h1><p>Objednávka <strong>${o.cislo}</strong>.</p><p>${h(kam(o))}</p><p>${odber ? "Stavte se, až se vám to bude hodit." : "O doručení vám dá vědět dopravce."}</p>${!odber && o.zasilka ? `<p>Číslo zásilky: <strong>${h(o.zasilka.carovyKod)}</strong> · <a href="${h(sledovani(o.zasilka.carovyKod))}">sledovat zásilku</a></p>` : ""}${tlacitko(odkaz(o, web), "Zobrazit objednávku")}`,
     ),
     OBSLUHA[0],
   );

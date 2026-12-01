@@ -5,7 +5,7 @@ import CekaNaPrevod from "@/components/obchod/CekaNaPrevod";
 import Navrh from "@/components/obchod/Navrh";
 import QrKod from "@/components/obchod/QrKod";
 import { DOPRAVY, PLATBY, radky, type Objednavka } from "@/lib/obchod/objednavka";
-import { kc } from "@/lib/obchod/produkty";
+import { nahled, kc } from "@/lib/obchod/produkty";
 import { spayd, ucetCesky } from "@/lib/obchod/qr";
 import { dbZapnuta } from "@/lib/obchod/server/db";
 import { nastaveni } from "@/lib/obchod/server/nastaveni";
@@ -302,7 +302,7 @@ export default async function StavObjednavky({ params, searchParams }: Props) {
                   {x.produkt.foto && (
                     <Image
                       unoptimized
-                      src={x.produkt.foto}
+                      src={nahled(x.produkt.foto)}
                       alt=""
                       fill
                       sizes="64px"
@@ -331,6 +331,18 @@ export default async function StavObjednavky({ params, searchParams }: Props) {
               <dt className="text-cream/70">Zboží</dt>
               <dd className="font-semibold tabular-nums">{kc(o.ceny.zbozi)}</dd>
             </div>
+            {o.ceny.sleva ? (
+              <div className="flex justify-between gap-4">
+                <dt className="text-cream/70">Sleva za registraci</dt>
+                <dd className="font-semibold tabular-nums">−{kc(o.ceny.sleva)}</dd>
+              </div>
+            ) : null}
+            {o.ceny.odmena ? (
+              <div className="flex justify-between gap-4">
+                <dt className="text-cream/70">Odměna z kartičky</dt>
+                <dd className="font-semibold tabular-nums">−{kc(o.ceny.odmena)}</dd>
+              </div>
+            ) : null}
             <div className="flex justify-between gap-4">
               <dt className="text-cream/70">{doprava.nazev}</dt>
               <dd className="font-semibold tabular-nums">

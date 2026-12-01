@@ -24,6 +24,8 @@ const over18 = Boolean(process.env.OVER18_KLIC);
 const zasilkovna = Boolean(process.env.NEXT_PUBLIC_ZASILKOVNA_KLIC);
 
 const nextConfig: NextConfig = {
+  // Pro vlastní server: samostatný balík se serverem (nasazeni/nasadit.sh).
+  output: process.env.NEXT_STANDALONE ? "standalone" : undefined,
   // Fotky produktů z PML (veřejný sklad). Přes optimalizaci Vercelu, takže
   // PML vidí jen pár dotazů a ne každého návštěvníka.
   images: {
@@ -42,13 +44,21 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
+      // Obrázky e-shopu si prohlížeč smí pamatovat den a týden je ukazovat ze
+      // zásoby, zatímco si na pozadí stáhne novou verzi.
+      {
+        source: "/obchod/:cesta*.(webp|svg|png|jpg)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
       // Pokladna e-shopu smí načíst widget ověření věku (Ověř18) a mapu
       // Zásilkovny, ale jen když jsou služby zapnuté klíčem. Zbytek webu
       // zůstává zavřený.
       ...(over18 || zasilkovna
         ? [
             {
-              source: "/obchod/pokladna",
+              source: "/obchod/:stranka(pokladna|ucet)",
               headers: [
                 {
                   key: "Content-Security-Policy",

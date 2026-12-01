@@ -1,12 +1,13 @@
 import {
   DOPRAVY,
   MAX_KS,
-  platbyPro,
   spocitej,
   type Objednavka,
   type Polozka,
   type Pozadavek,
 } from "@/lib/obchod/objednavka";
+import { zaznamenejObjednavku } from "@/lib/obchod/server/mereni";
+import { moznosti } from "@/lib/obchod/server/nastaveni";
 import { brana } from "@/lib/obchod/server/platba";
 import { posliNovou } from "@/lib/obchod/server/posta";
 import {
@@ -17,6 +18,17 @@ import {
   zaklad,
   zNasehoWebu,
 } from "@/lib/obchod/server/uloziste";
+import {
+  pripisObjednavku,
+  prihlasenyUcet,
+  SLEVA_ZA_REGISTRACI,
+  slevaVolna,
+  stavKarty,
+  vratKredit,
+  vratSlevu,
+  zaberKredit,
+  zaberSlevu,
+} from "@/lib/obchod/server/ucty";
 import { nactiVek } from "@/lib/obchod/server/vek";
 import { branches } from "@/lib/pobocky";
 
@@ -61,12 +73,33 @@ export async function POST(req: Request) {
   const polozky = procisti(t.polozky);
   const doprava = DOPRAVY.find((d) => d.id === t.doprava);
   if (!doprava) return chyba(400, "Vyberte prosím dopravu.");
-  if (!platbyPro(doprava.id).some((p) => p.id === t.platba))
-    return chyba(400, "Tenhle způsob platby k vybrané dopravě nejde.");
 
   // Ceny se počítají tady z ceníku, ne z toho, co poslal prohlížeč.
-  const v = spocitej(polozky, doprava.id, t.platba!);
+  // Přihlášený zákazník má na první nákup slevu ze zboží.
+  const ucet = await prihlasenyUcet();
+  let slevaProc = ucet && (await slevaVolna(ucet)) ? SLEVA_ZA_REGISTRACI : 0;
+  // ... a případné odměny z věrnostní kartičky.
+  let kredit = ucet ? (await stavKarty(ucet.id)).kredit : 0;
+  let v = spocitej(polozky, doprava.id, t.platba!, moznosti(), slevaProc, kredit);
   if (v.radky.length === 0) return chyba(400, "Košík je prázdný.");
+  if (v.nelze)
+    return chyba(
+      400,
+      v.jenPult
+        ? "Zboží označené 18+ zatím objednat nejde. Vyndejte ho prosím z košíku."
+        : "Objednávky teď nepřijímáme. Zkuste to prosím později.",
+    );
+  // Výpočet sám přepne na dopravu a platbu, které jsou dostupné. Když se
+  // liší od toho, co si zákazník vybral, objednávku nepřijmeme.
+  if (v.d.id !== doprava.id)
+    return chyba(
+      400,
+      v.jenPult
+        ? "Zboží označené 18+ jde zatím objednat jen s vyzvednutím a platbou na prodejně."
+        : "Tahle doprava teď není dostupná.",
+    );
+  if (v.p.id !== t.platba)
+    return chyba(400, "Tenhle způsob platby k vybrané dopravě nejde.");
   if (v.radky.length !== polozky.length)
     return chyba(
       409,
@@ -116,8 +149,20 @@ export async function POST(req: Request) {
   if (v.overitVek && !overeni)
     return chyba(409, "Ještě zbývá ověřit věk.");
 
+  const cislo = await noveCislo();
+  // Slevu si objednávka zabere; když ji mezitím použila jiná, počítá se bez ní.
+  if (slevaProc && !(await zaberSlevu(ucet!, cislo))) {
+    slevaProc = 0;
+    v = spocitej(polozky, doprava.id, t.platba!, moznosti(), 0, kredit);
+  }
+  // Stejně tak odměnu z kartičky.
+  if (v.odmena && (await zaberKredit(ucet!.id, v.odmena)) !== v.odmena) {
+    kredit = 0;
+    v = spocitej(polozky, doprava.id, t.platba!, moznosti(), slevaProc, 0);
+  }
+
   const objednavka: Objednavka = {
-    cislo: await noveCislo(),
+    cislo,
     vytvoreno: new Date().toISOString(),
     polozky,
     ceny: {
@@ -125,7 +170,10 @@ export async function POST(req: Request) {
       doprava: v.doprava,
       platba: v.platba,
       celkem: v.celkem,
+      ...(v.sleva ? { sleva: v.sleva } : {}),
+      ...(v.odmena ? { odmena: v.odmena } : {}),
     },
+    ...(ucet ? { ucet: ucet.id } : {}),
     doprava: kam,
     platba: { id: v.p.id, stav: "ceka" },
     zakaznik,
@@ -145,6 +193,8 @@ export async function POST(req: Request) {
       dalsi = platba.url;
     } catch (e) {
       console.error("[obchod] bránu se nepodařilo oslovit", e);
+      if (slevaProc && ucet) await vratSlevu(ucet.id, cislo);
+      if (v.odmena && ucet) await vratKredit(ucet.id, v.odmena);
       return chyba(
         502,
         "Platební brána teď neodpovídá. Zkuste to za chvilku, nebo zvolte převod.",
@@ -153,6 +203,8 @@ export async function POST(req: Request) {
   }
 
   await uloz(objednavka, jeHttps(req));
+  if (ucet) await pripisObjednavku(ucet.id, objednavka.cislo);
   await posliNovou(objednavka, zaklad(req));
+  await zaznamenejObjednavku(req, objednavka.ceny.celkem);
   return Response.json({ cislo: objednavka.cislo, dalsi });
 }

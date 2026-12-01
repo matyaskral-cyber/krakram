@@ -5,11 +5,25 @@ import { kc, type Produkt } from "@/lib/obchod/produkty";
 import { Pocitadlo, useKosik } from "./Kosik";
 
 // Výběr varianty, počet kusů a tlačítko do košíku na detailu produktu.
-export default function Nakup({ produkt }: { produkt: Produkt }) {
+export default function Nakup({
+  produkt,
+  nedostupne,
+}: {
+  produkt: Produkt;
+  // zboží zatím objednat nejde (čeká na zapojení ověření věku)
+  nedostupne?: boolean;
+}) {
   const { pridej } = useKosik();
   const [varianta, setVarianta] = useState(produkt.varianty[0].id);
   const [ks, setKs] = useState(1);
   const v = produkt.varianty.find((x) => x.id === varianta)!;
+
+  if (produkt.brzy)
+    return (
+      <p className="rounded-2xl border-2 border-ink/10 px-5 py-4 !text-base !leading-snug text-ink-soft">
+        Brzy v prodeji. Cenu a dostupnost doplníme.
+      </p>
+    );
 
   return (
     <div>
@@ -45,6 +59,12 @@ export default function Nakup({ produkt }: { produkt: Produkt }) {
         </div>
       )}
 
+      {nedostupne ? (
+        <p className="mt-6 rounded-2xl border-2 border-ink/10 px-5 py-4 !text-base !leading-snug text-ink-soft">
+          V e-shopu zatím objednat nejde, ověření věku teprve zapojujeme.
+          K dostání je na prodejnách.
+        </p>
+      ) : (
       <div className="mt-6 flex gap-3">
         <Pocitadlo ks={ks} zmen={(n) => setKs(Math.max(1, Math.min(20, n)))} />
         <button
@@ -55,6 +75,7 @@ export default function Nakup({ produkt }: { produkt: Produkt }) {
           Do košíku · <span className="tabular-nums">{kc(v.cena * ks)}</span>
         </button>
       </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import Domov from "@/components/obchod/Domov";
 
-// Verze A: úvod s živým pultem.
+// Úvod s živým pultem.
 export default function ObchodUvod() {
   return <Domov />;
 }

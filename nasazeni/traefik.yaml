@@ -1,0 +1,47 @@
+# /data/coolify/proxy/dynamic/herbkram.yaml — Traefik (Coolify) si soubor načte sám
+# E-shop Herbkrám: kontejner herbkram (Next.js), holá doména je hlavní, www přesměrovává.
+http:
+  routers:
+    herbkram-http:
+      entryPoints:
+        - http
+      rule: Host(`herbkram.cz`) || Host(`www.herbkram.cz`)
+      middlewares:
+        - herbkram-redirect-https
+      service: herbkram
+
+    herbkram-https:
+      entryPoints:
+        - https
+      rule: Host(`herbkram.cz`)
+      priority: 50
+      service: herbkram
+      tls:
+        certResolver: letsencrypt
+
+    herbkram-www:
+      entryPoints:
+        - https
+      rule: Host(`www.herbkram.cz`)
+      middlewares:
+        - herbkram-bez-www
+      service: herbkram
+      tls:
+        certResolver: letsencrypt
+
+  middlewares:
+    herbkram-redirect-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+    herbkram-bez-www:
+      redirectRegex:
+        regex: "^https://www\\.herbkram\\.cz/(.*)"
+        replacement: "https://herbkram.cz/${1}"
+        permanent: true
+
+  services:
+    herbkram:
+      loadBalancer:
+        servers:
+          - url: http://herbkram:3000

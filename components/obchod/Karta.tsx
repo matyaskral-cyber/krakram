@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { cenaOd, kc, type Produkt } from "@/lib/obchod/produkty";
+import { nahled, cenaOd, kc, type Produkt } from "@/lib/obchod/produkty";
 import { useKosik } from "./Kosik";
 
 // Dlaždice bez fotky — typografická „etiketa“.
@@ -68,7 +68,7 @@ export default function Karta({
           {produkt.foto ? (
             <Image
               unoptimized
-              src={produkt.foto}
+              src={nahled(produkt.foto)}
               alt={`${produkt.nazev} – ${produkt.znacka}`}
               fill
               priority={priorita}
@@ -92,13 +92,20 @@ export default function Karta({
             </p>
           </div>
           <p className="shrink-0 text-base font-extrabold tabular-nums sm:pt-4 md:text-lg">
-            {vice && (
-              <span className="text-sm font-medium text-ink-muted">od </span>
+            {produkt.brzy ? (
+              <span className="text-sm font-bold text-ink-muted">Brzy</span>
+            ) : (
+              <>
+                {vice && (
+                  <span className="text-sm font-medium text-ink-muted">od </span>
+                )}
+                {kc(cenaOd(produkt))}
+              </>
             )}
-            {kc(cenaOd(produkt))}
           </p>
         </div>
       </Link>
+      {!produkt.brzy && (
       <button
         type="button"
         onClick={() => pridej(produkt.slug, produkt.varianty[0].id)}
@@ -107,6 +114,7 @@ export default function Karta({
       >
         +
       </button>
+      )}
     </article>
   );
 }

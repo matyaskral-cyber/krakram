@@ -3,6 +3,7 @@ import { DOPRAVY, PLATBY, radky, type Objednavka } from "@/lib/obchod/objednavka
 import { kc } from "@/lib/obchod/produkty";
 import { prihlasen, spravaZapnuta } from "@/lib/obchod/server/sprava";
 import { seznam } from "@/lib/obchod/server/uloziste";
+import { sledovani, zasilkovnaZapnuta } from "@/lib/obchod/server/zasilkovna";
 import { branches } from "@/lib/pobocky";
 
 export const metadata: Metadata = {
@@ -59,7 +60,7 @@ function Akce({ o, akce, text }: { o: Objednavka; akce: string; text: string }) 
 export default async function Sprava({
   searchParams,
 }: {
-  searchParams: Promise<{ chyba?: string }>;
+  searchParams: Promise<{ chyba?: string; c?: string; proc?: string }>;
 }) {
   const obal = "mx-auto max-w-[70rem] px-4 pb-20 pt-10 md:px-8 md:pt-16";
   if (!spravaZapnuta())
@@ -107,6 +108,8 @@ export default async function Sprava({
   }
 
   const objednavky = await seznam(150);
+  const dotaz = await searchParams;
+  const podavani = zasilkovnaZapnuta();
   const kVyrizeni = objednavky.filter(
     (o) => !o.vyrizeni && (o.platba.stav === "zaplaceno" || o.platba.id === "prodejna"),
   ).length;
@@ -122,11 +125,25 @@ export default async function Sprava({
             K vyřízení: {kVyrizeni} · celkem {objednavky.length}
           </p>
         </div>
-        <form action="/api/obchod/sprava" method="post">
-          <input type="hidden" name="akce" value="odhlasit" />
-          <button className={tlacitko}>Odhlásit</button>
-        </form>
+        <div className="flex gap-2">
+          <a href="/obchod/sprava/navstevnost" className={tlacitko}>
+            Návštěvnost
+          </a>
+          <form action="/api/obchod/sprava" method="post">
+            <input type="hidden" name="akce" value="odhlasit" />
+            <button className={tlacitko}>Odhlásit</button>
+          </form>
+        </div>
       </div>
+
+      {dotaz.chyba === "zasilka" && (
+        <p
+          role="alert"
+          className="mt-6 rounded-2xl bg-[#F4C7B8] px-4 py-3 !text-base font-semibold !leading-snug text-[#5A1A0A]"
+        >
+          Objednávku {dotaz.c} se nepodařilo podat do Zásilkovny: {dotaz.proc}
+        </p>
+      )}
 
       {objednavky.length === 0 && (
         <p className="mt-10 text-lg text-ink-soft">Zatím žádná objednávka.</p>
@@ -174,10 +191,34 @@ export default async function Sprava({
               {o.poznamka && (
                 <p className="mt-1 !text-base text-ink-soft">Poznámka: {o.poznamka}</p>
               )}
+              {o.zasilka && (
+                <p className="mt-2 !text-base font-bold">
+                  Zásilka {o.zasilka.carovyKod} ·{" "}
+                  <a
+                    href={`/api/obchod/sprava/stitek?c=${o.cislo}`}
+                    target="_blank"
+                    className="underline underline-offset-4"
+                  >
+                    Štítek (PDF)
+                  </a>{" "}
+                  ·{" "}
+                  <a
+                    href={sledovani(o.zasilka.carovyKod)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-4"
+                  >
+                    Sledování
+                  </a>
+                </p>
+              )}
               {!hotovo && (
                 <div className="mt-4 flex flex-wrap gap-2">
                   {o.platba.stav !== "zaplaceno" && o.platba.id !== "karta" && (
                     <Akce o={o} akce="zaplaceno" text="Označit jako zaplacené" />
+                  )}
+                  {podavani && o.doprava.id !== "odber" && !o.zasilka && (
+                    <Akce o={o} akce="podat" text="Podat do Zásilkovny" />
                   )}
                   <Akce
                     o={o}
