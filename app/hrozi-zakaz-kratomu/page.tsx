@@ -39,6 +39,12 @@ export default function HroziZakazKratomu() {
       <main className="min-h-screen bg-cream">
         <section className="bg-green-bg-dark pt-32 md:pt-44 pb-12 md:pb-16 px-6 md:px-12">
           <div className="max-w-3xl mx-auto">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 text-base font-semibold text-ink hover:text-forest-dark underline underline-offset-4 mb-8"
+            >
+              ← Zpět na hlavní stránku
+            </Link>
             <p className="text-sm uppercase tracking-widest font-bold text-ink mb-4">
               Důležité upozornění · stav k {STAV_K}
             </p>
@@ -188,9 +194,14 @@ export default function HroziZakazKratomu() {
             </p>
           </section>
 
-          <Link href="/#pobocky" className="inline-flex items-center justify-center bg-forest text-cream px-7 py-3 rounded-full hover:bg-forest-light transition-colors font-semibold">
-            Naše pobočky
-          </Link>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link href="/" className="inline-flex items-center justify-center bg-forest text-cream px-7 py-3 rounded-full hover:bg-forest-light transition-colors font-semibold">
+              ← Zpět na hlavní stránku
+            </Link>
+            <Link href="/#pobocky" className="inline-flex items-center justify-center border-2 border-forest text-forest-dark px-7 py-3 rounded-full hover:bg-forest/10 transition-colors font-semibold">
+              Naše pobočky
+            </Link>
+          </div>
         </div>
       </main>
       <Footer />
