@@ -35,12 +35,23 @@ export default function RootLayout({
   return (
     <html lang="cs" className="scroll-smooth">
       <body className={`${outfit.variable} antialiased`}>
-        {/* Banner — nové pobočky */}
-        <div className="bg-forest text-cream text-center text-sm font-semibold py-2.5 px-4">
-          🎉 Nově otevřeno v Dačicích, Moravských Budějovicích a Havlíčkově Brodě!&nbsp;
-          <a href="/#pobocky" className="underline underline-offset-2 opacity-80 hover:opacity-100">
-            Najít pobočku
+        {/* Horní pruhy. Hlavička (Navbar) se řadí pod ně podle jejich výšky. */}
+        <div id="horni-pruhy">
+          {/* Upozornění — hrozí zákaz kratomu */}
+          <a
+            href="/hrozi-zakaz-kratomu"
+            className="block bg-red-700 hover:bg-red-800 transition-colors text-white text-center text-sm font-semibold py-2.5 px-4"
+          >
+            ⚠ Hrozí zákaz kratomu v České republice.{" "}
+            <span className="underline underline-offset-2">Zjistit více a jak pomoci</span>
           </a>
+          {/* Nové pobočky */}
+          <div className="bg-forest text-cream text-center text-sm font-semibold py-2.5 px-4">
+            🎉 Nově otevřeno v Dačicích, Moravských Budějovicích a Havlíčkově Brodě!&nbsp;
+            <a href="/#pobocky" className="underline underline-offset-2 opacity-80 hover:opacity-100">
+              Najít pobočku
+            </a>
+          </div>
         </div>
         {children}
         <CookieConsent />

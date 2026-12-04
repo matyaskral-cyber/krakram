@@ -57,6 +57,8 @@ HROZÍ ZÁKAZ KRATOMU (od 4.12.2026)
 - components/ZakazPopup.tsx — červené okno na úvodní stránce, 1× za návštěvu, až po věkové bráně a cookies
   (AgeGate a CookieConsent posílají událost "krakram:brana"). Vypnutí = smazat <ZakazPopup /> z app/page.tsx.
 - odkaz v patičce, záznam v sitemap.xml
+- červený pruh úplně nahoře na všech stránkách (app/layout.tsx, #horni-pruhy) s proklikem na stránku;
+  hlavička (Navbar) leží pod pruhy a po odrolování se přichytí nahoru; logo vede na /
 - lokálně: node_modules na Ploše odsouvá iCloud; když dev/build visí, smazat node_modules a `npm ci`
 
 DEPLOY
