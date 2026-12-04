@@ -31,7 +31,7 @@ export default function Navbar() {
     >
       <nav className="max-w-6xl mx-auto px-6 md:px-12 h-28 flex items-center justify-between">
         {/* Logo */}
-        <a href="#" className="flex items-center shrink-0">
+        <a href="/" aria-label="KraKrám — hlavní stránka" className="flex items-center shrink-0">
           <Image
             src="/logo.png"
             alt="KraKrám"
@@ -59,7 +59,7 @@ export default function Navbar() {
 
         {/* CTA desktop */}
         <a
-          href="#kontakt"
+          href="/#kontakt"
           className="hidden md:inline-flex items-center gap-2 bg-forest text-cream text-base font-semibold px-6 py-3 rounded-full hover:bg-forest-light transition-colors whitespace-nowrap shrink-0"
         >
           Kontaktujte nás
@@ -91,7 +91,7 @@ export default function Navbar() {
             </a>
           ))}
           <a
-            href="#kontakt"
+            href="/#kontakt"
             onClick={() => setMenuOpen(false)}
             className="mt-2 inline-flex items-center justify-center bg-forest text-cream text-sm px-5 py-3 rounded-full hover:bg-forest-light transition-colors"
           >
