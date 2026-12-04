@@ -7,11 +7,13 @@ import FAQ from "@/components/FAQ";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import AgeGate from "@/components/AgeGate";
+import ZakazPopup from "@/components/ZakazPopup";
 
 export default function Home() {
   return (
     <>
       <AgeGate />
+      <ZakazPopup />
       <Navbar />
       <main>
         <Hero />

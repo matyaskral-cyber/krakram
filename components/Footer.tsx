@@ -99,6 +99,7 @@ export default function Footer() {
               ve smyslu vyhl. č.&nbsp;448/2025 Sb. Prodej pouze na kamenných pobočkách.
             </p>
             <div className="flex gap-4">
+              <a href="/hrozi-zakaz-kratomu" className="text-cream/80 hover:text-cream transition-colors font-semibold">Hrozí zákaz kratomu</a>
               <a href="/blog" className="text-cream/50 hover:text-cream transition-colors">Blog</a>
               <a href="/obchodni-podminky" className="text-cream/50 hover:text-cream transition-colors">Obchodní podmínky</a>
               <a href="/zasady-cookies" className="text-cream/50 hover:text-cream transition-colors">Cookies & GDPR</a>
