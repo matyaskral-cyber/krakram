@@ -12,6 +12,9 @@ export type Produkt = {
   pml: boolean;
   gramaz: string | null;
   skladem: boolean;
+  // Nově skladem: PML posílá jen u zboží, které poprvé přišlo v posledním týdnu
+  // a je skladem. Starší verze PML pole neposílá → štítek se neukáže.
+  novinka?: boolean;
   obrazek: string | null;
 };
 
