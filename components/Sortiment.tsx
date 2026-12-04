@@ -103,6 +103,11 @@ function Karta({ p }: { p: Produkt }) {
         )}
       </div>
       <div className="px-1 pt-2 flex flex-col gap-2 grow">
+        {p.skladem && p.novinka && (
+          <span className="self-start text-[11px] md:text-xs font-bold uppercase tracking-wide text-forest-dark border border-forest/40 px-2 py-0.5 rounded-full">
+            Nově skladem
+          </span>
+        )}
         <h3 className={`text-sm md:text-base font-semibold leading-snug ${p.skladem ? "text-ink" : "text-ink-muted"}`}>
           {nazev}
         </h3>
