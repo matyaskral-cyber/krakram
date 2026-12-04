@@ -18,15 +18,27 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    // Nahoře stránky leží hlavička pod horními pruhy. Jakmile pruhy odjedou
+    // z obrazovky, přichytí se k hornímu okraji.
+    const onScroll = () => {
+      const pruhy = document.getElementById("horni-pruhy")?.offsetHeight ?? 40;
+      setScrolled(window.scrollY >= pruhy);
+    };
+    onScroll();
     window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-cream/95 backdrop-blur-sm border-b border-border shadow-sm" : "bg-transparent"
+      className={`left-0 right-0 z-50 transition-colors duration-300 ${
+        scrolled
+          ? "fixed top-0 bg-cream/95 backdrop-blur-sm border-b border-border shadow-sm"
+          : "absolute bg-transparent"
       }`}
     >
       <nav className="max-w-6xl mx-auto px-6 md:px-12 h-28 flex items-center justify-between">
