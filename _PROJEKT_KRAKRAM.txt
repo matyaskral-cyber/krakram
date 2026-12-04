@@ -63,7 +63,8 @@ HROZÍ ZÁKAZ KRATOMU (od 4.12.2026)
 
 LETÁK HROZÍ ZÁKAZ KRATOMU (4.12.2026)
 - letak/KraKram_letak_hrozi_zakaz_kratomu.pdf — A4 na výšku, k tisku na pobočky (jde tisknout i zmenšeně na A5)
-- letak/letak.html = zdroj, qr.png = QR na www.krakram.com/hrozi-zakaz-kratomu
+- letak/letak.html = zdroj, qr.png = QR na https://dabelskapriroda.cz/vyzva/ (cizí výzva Ďábelské přírody,
+  mini aplikace na psaní e-mailů politikům; Matyáš to tak chtěl 4.12.). Náš web je na letáku jen jako text.
 - přegenerování PDF: Chrome --headless=new --no-pdf-header-footer --print-to-pdf=... file://.../letak/letak.html
 - při změně situace přepsat texty a datum „Stav k“ stejně jako na webu
 
