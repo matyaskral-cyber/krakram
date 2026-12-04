@@ -55,19 +55,20 @@ export default function ZakazPopup() {
         aria-modal="true"
         aria-labelledby="zakaz-nadpis"
         onClick={(e) => e.stopPropagation()}
-        className="relative bg-cream rounded-2xl shadow-2xl max-w-lg w-full p-7 md:p-10 border-t-8 border-forest"
+        className="relative bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border-2 border-red-700"
       >
-        <button
-          onClick={zavrit}
-          aria-label="Zavřít"
-          className="absolute top-3 right-4 text-3xl leading-none text-ink-muted hover:text-ink"
-        >
-          ×
-        </button>
-        <p className="text-sm uppercase tracking-widest font-bold text-forest-dark mb-3">
-          Důležité upozornění
-        </p>
-        <h2 id="zakaz-nadpis" className="text-2xl md:text-3xl font-bold text-ink leading-tight mb-4">
+        <div className="bg-red-700 text-white px-7 md:px-10 py-3.5 flex items-center justify-between gap-4">
+          <p className="text-sm uppercase tracking-widest font-bold">⚠ Důležité upozornění</p>
+          <button
+            onClick={zavrit}
+            aria-label="Zavřít"
+            className="text-3xl leading-none text-white/80 hover:text-white -mr-2"
+          >
+            ×
+          </button>
+        </div>
+        <div className="p-7 md:p-10">
+        <h2 id="zakaz-nadpis" className="text-2xl md:text-3xl font-bold text-red-700 leading-tight mb-4">
           Hrozí zákaz kratomu v České republice
         </h2>
         <p className="text-ink-soft text-base md:text-lg leading-relaxed mb-7">
@@ -78,16 +79,17 @@ export default function ZakazPopup() {
           <Link
             href="/hrozi-zakaz-kratomu"
             onClick={zavrit}
-            className="flex-1 inline-flex items-center justify-center bg-forest text-cream font-semibold py-3.5 px-5 rounded-full hover:bg-forest-light transition-colors text-center"
+            className="flex-1 inline-flex items-center justify-center bg-red-700 text-white font-semibold py-3.5 px-5 rounded-full hover:bg-red-800 transition-colors text-center"
           >
             Zjistit více a jak pomoci
           </Link>
           <button
             onClick={zavrit}
-            className="inline-flex items-center justify-center border-2 border-forest text-forest-dark font-semibold py-3.5 px-6 rounded-full hover:bg-forest/10 transition-colors"
+            className="inline-flex items-center justify-center border-2 border-red-700 text-red-700 font-semibold py-3.5 px-6 rounded-full hover:bg-red-50 transition-colors"
           >
             Zavřít
           </button>
+        </div>
         </div>
       </div>
     </div>
