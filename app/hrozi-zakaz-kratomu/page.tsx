@@ -133,6 +133,21 @@ export default function HroziZakazKratomu() {
             </ul>
           </section>
 
+          <section className="mb-14 border-2 border-red-700 rounded-2xl p-6 md:p-8 bg-white">
+            <h2 className={nadpis}>Napište e-mail s naší pomocí</h2>
+            <p className={odstavec}>
+              Připravili jsme stránku, kde si vyberete adresáty z vlády, Výboru pro
+              zdravotnictví a poslanců za Jihočeský kraj a Vysočinu, napíšete vlastní
+              příběh a e-mail odešlete ze své schránky.
+            </p>
+            <Link
+              href="/vyzva"
+              className="inline-flex items-center justify-center bg-red-700 text-white px-7 py-3 rounded-full hover:bg-red-800 transition-colors font-semibold"
+            >
+              Napsat politikům
+            </Link>
+          </section>
+
           <section className="mb-14">
             <h2 className={nadpis}>Komu napsat</h2>
             <ul className="divide-y divide-border border-y border-border">

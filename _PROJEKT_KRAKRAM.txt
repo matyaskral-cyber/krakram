@@ -61,10 +61,21 @@ HROZÍ ZÁKAZ KRATOMU (od 4.12.2026)
   hlavička (Navbar) leží pod pruhy a po odrolování se přichytí nahoru; logo vede na /
 - lokálně: node_modules na Ploše odsouvá iCloud; když dev/build visí, smazat node_modules a `npm ci`
 
+VÝZVA — MINI APLIKACE NA PSANÍ POLITIKŮM (4.12.2026)
+- https://www.krakram.com/vyzva — app/vyzva/page.tsx (texty okolo) + components/Vyzva.tsx (celá logika, běží jen v prohlížeči)
+- lib/vyzva.ts — kontakty: vláda (Tejc, Vojtěch, Babiš), Výbor pro zdravotnictví (25), poslanci za Jihočeský kraj (11)
+  a Vysočinu (11). Ověřeno 4.12.2026 na psp.cz (karty poslanců), msp.gov.cz, mzd.gov.cz, vlada.gov.cz.
+  PŘI ZMĚNĚ VLÁDY / VÝBORU projít znovu a přepsat KONTAKTY_STAV_K.
+- postup: 1) výběr adresátů, 2) vlastní příběh (2 povinné otázky + jméno a obec), 3) upravitelný návrh e-mailu,
+  „Zkusit jinou formulaci“, otevření ve vlastní poště přes mailto, po jednom adresátovi
+- PRAVIDLO (Matyáš): lidé si text píšou sami, nesmí odcházet stejné e-maily. Žádný hotový vzor;
+  úvody a závěry (UVODY, ZAVERY ve Vyzva.tsx) se losují pro každého návštěvníka i adresáta jinak.
+- nic se neukládá ani neposílá na server; odkaz z /hrozi-zakaz-kratomu, záznam v sitemap.xml
+
 LETÁK HROZÍ ZÁKAZ KRATOMU (4.12.2026)
-- letak/KraKram_letak_hrozi_zakaz_kratomu.pdf — A4 na výšku, k tisku na pobočky (jde tisknout i zmenšeně na A5)
-- letak/letak.html = zdroj, qr.png = QR na https://dabelskapriroda.cz/vyzva/ (cizí výzva Ďábelské přírody,
-  mini aplikace na psaní e-mailů politikům; Matyáš to tak chtěl 4.12.). Náš web je na letáku jen jako text.
+- letak/KraKram_letak_hrozi_zakaz_kratomu.pdf — barevný, A4 na výšku (zdroj letak/letak.html)
+- letak/KraKram_letak_hrozi_zakaz_kratomu_CB.pdf — černobílý (zdroj letak/letak_cb.html, logo_cb.png)
+- oba mají QR (qr_vyzva.png) na https://www.krakram.com/vyzva; dřív QR vedl na cizí výzvu dabelskapriroda.cz/vyzva
 - přegenerování PDF: Chrome --headless=new --no-pdf-header-footer --print-to-pdf=... file://.../letak/letak.html
 - při změně situace přepsat texty a datum „Stav k“ stejně jako na webu
 

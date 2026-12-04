@@ -28,6 +28,9 @@
   .pozn { font-size: 10pt; line-height: 1.38; color: var(--soft); margin-top: 2mm; }
 
   .akce { border: 0.8mm solid var(--red); padding: 5mm 5.5mm 4.5mm; align-self: start; }
+  .kroky { margin-top: 2mm; counter-reset: k; }
+  .kroky li { counter-increment: k; padding-left: 6mm; font-size: 9.8pt; line-height: 1.32; margin-bottom: 0.9mm; color: var(--ink); }
+  .kroky li::before { content: counter(k) "."; color: var(--red); background: none; width: auto; height: auto; top: 0; font-weight: 800; }
   .akce h2 { color: var(--red); font-size: 16pt; line-height: 1.12; margin-bottom: 2mm; }
   .akce p { font-size: 10pt; line-height: 1.36; color: var(--soft); }
   .qr { display: block; width: 41mm; height: 41mm; margin: 3mm auto 1.5mm; }
@@ -82,19 +85,23 @@
     </div>
 
     <div class="akce">
-      <h2>Napište svým poslancům</h2>
-      <p>Naskenujte kód telefonem a napište <span style="white-space:nowrap">e-mail</span> rovnou ze své schránky.</p>
-      <img class="qr" src="qr.png" alt="QR kód na dabelskapriroda.cz/vyzva">
-      <p class="adresa">dabelskapriroda.cz/vyzva<small>výzvu provozuje Ďábelská příroda</small></p>
+      <h2>Napište politikům</h2>
+      <p>Naskenujte kód telefonem. Na našem webu to zabere pár minut:</p>
+      <ul class="kroky">
+        <li>vyberete, komu napíšete,</li>
+        <li>napíšete vlastní příběh,</li>
+        <li>odešlete <span style="white-space:nowrap">e-mail</span> ze své schránky.</li>
+      </ul>
+      <img class="qr" src="qr_vyzva.png" alt="QR kód na www.krakram.com/vyzva">
+      <p class="adresa">krakram.com/vyzva</p>
       <div class="komu">
-        <div><b>Andrej Babiš</b><span>babisa@psp.cz</span></div>
+        <div><b>Jeroným Tejc</b><span>posta@msp.gov.cz</span></div>
         <div><b>Adam Vojtěch</b><span>vojtecha@psp.cz</span></div>
-        <div><b>Václav Trojan</b><span>trojanv@psp.cz</span></div>
+        <div><b>Andrej Babiš</b><span>babisa@psp.cz</span></div>
         <div><b>Jiří Mašek</b><span>masekj@psp.cz</span></div>
-        <div><b>Patrik Nacher</b><span>nacherp@psp.cz</span></div>
-        <div><b>Monika Brzesková</b><span>brzeskovam@psp.cz</span></div>
+        <div><b>Václav Trojan</b><span>trojanv@psp.cz</span></div>
       </div>
-      <p class="predmet">Více: <b>krakram.com/hrozi-zakaz-kratomu</b></p>
+      <p class="predmet" style="white-space:normal">Na webu dalších 45 kontaktů včetně poslanců za <b>Jihočeský kraj</b> a <b>Vysočinu</b>.</p>
     </div>
   </div>
 
