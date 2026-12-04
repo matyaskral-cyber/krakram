@@ -1,6 +1,6 @@
 KRAKRÁM — WEB (KSH Partners s.r.o.)
 ====================================
-Aktualizováno: 10.9.2026
+Aktualizováno: 4.12.2026
 
 CO TO JE
 - Prezentační web prodejen psychomodulačních látek (kratom) KraKrám.
@@ -50,6 +50,14 @@ TODO
 - Fotky nových poboček (Dačice, Mor. Budějovice, Havl. Brod) až budou
 - CookieConsent ukládá volbu, ale nic reálně nezapíná (žádná analytika nasazena)
 - krakram.cz: buď přesměrovat na .com, nebo nechat být
+
+HROZÍ ZÁKAZ KRATOMU (od 4.12.2026)
+- app/hrozi-zakaz-kratomu/page.tsx — stránka: co se děje, komu napsat (6 poslanců, adresy z psp.cz), pište slušně, zdroje
+  Nahoře konstanta STAV_K = datum stavu. PŘI ZMĚNĚ SITUACE přepsat datum i texty (zdroj: psp.cz tisk 321, ČTK).
+- components/ZakazPopup.tsx — červené okno na úvodní stránce, 1× za návštěvu, až po věkové bráně a cookies
+  (AgeGate a CookieConsent posílají událost "krakram:brana"). Vypnutí = smazat <ZakazPopup /> z app/page.tsx.
+- odkaz v patičce, záznam v sitemap.xml
+- lokálně: node_modules na Ploše odsouvá iCloud; když dev/build visí, smazat node_modules a `npm ci`
 
 DEPLOY
 - commit + push na main -> Vercel nasadí automaticky (do ~1–2 min)

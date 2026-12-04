@@ -14,6 +14,7 @@ export default function AgeGate() {
   const confirm = () => {
     sessionStorage.setItem("age-confirmed", "1");
     setVisible(false);
+    window.dispatchEvent(new Event("krakram:brana"));
   };
 
   const deny = () => {

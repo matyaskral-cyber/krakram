@@ -17,6 +17,7 @@ export default function CookieConsent() {
   function save(p: Prefs) {
     localStorage.setItem(KEY, JSON.stringify(p));
     setVisible(false);
+    window.dispatchEvent(new Event("krakram:brana"));
     // Zde aktivuj analytiku / marketing podle p.analytics / p.marketing
   }
 
