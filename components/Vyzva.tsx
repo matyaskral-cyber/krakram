@@ -62,6 +62,19 @@ async function zkopiruj(text: string): Promise<boolean> {
   }
 }
 
+// Anonymní počítadlo: kliknutí na „Otevřít v mém e-mailu“ se zapíše do Vercel Web Analytics
+// jako zobrazení pomyslné stránky /vyzva/email-otevren/<skupina>. Neposílá se text e-mailu,
+// jméno ani konkrétní adresát, jen skupina (vláda, výbor, kraj).
+function zapocitejOtevreni(skupina: string) {
+  try {
+    const va = (window as unknown as { va?: (udalost: string, data?: unknown) => void }).va;
+    const cesta = `/vyzva/email-otevren/${skupina}`;
+    va?.("pageview", { route: "/vyzva/email-otevren/[skupina]", path: cesta });
+  } catch {
+    /* měření nesmí nikdy rozbít odeslání */
+  }
+}
+
 function veta(t: string): string {
   const x = t.trim().replace(/\s+/g, " ");
   if (!x) return "";
@@ -395,7 +408,12 @@ export default function Vyzva() {
 
             <a
               href={`mailto:${akt.maily.join(",")}?subject=${encodeURIComponent(predmetText)}&body=${encodeURIComponent(text)}`}
-              onClick={() => setOtevrene((o) => (o.includes(akt.id) ? o : [...o, akt.id]))}
+              onClick={() => {
+                if (!otevrene.includes(akt.id)) {
+                  zapocitejOtevreni(SKUPINY.find((s) => s.lide.some((a) => a.id === akt.id))?.id ?? "jine");
+                  setOtevrene((o) => [...o, akt.id]);
+                }
+              }}
               className={`${tlacitko} mt-4 w-full bg-red-700 text-lg text-white hover:bg-red-800`}
             >
               Otevřít v mém e-mailu

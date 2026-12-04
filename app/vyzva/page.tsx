@@ -82,9 +82,14 @@ export default function VyzvaStranka() {
           <section className="mb-12">
             <h2 className="text-xl font-bold text-ink mb-3">Vaše údaje</h2>
             <p className={odstavec}>
-              Co na této stránce napíšete, zůstává ve vašem prohlížeči. Nic se neodesílá
-              k nám ani neukládá. E-mail odchází z vaší vlastní schránky přímo adresátům
-              a jen tehdy, když ho sami odešlete.
+              Co na této stránce napíšete, zůstává ve vašem prohlížeči. Text e-mailu, vaše
+              jméno ani vybrané adresáty nevidíme a nikam je neukládáme. E-mail odchází
+              z vaší vlastní schránky přímo adresátům a jen tehdy, když ho sami odešlete.
+            </p>
+            <p className={odstavec}>
+              Počítáme jen anonymně, kolikrát bylo stisknuto tlačítko „Otevřít v mém
+              e-mailu“ a ke které skupině adresátů (vláda, výbor, kraj). Slouží to jako
+              souhrnné číslo, bez cookies a bez vazby na konkrétního člověka.
             </p>
           </section>
 

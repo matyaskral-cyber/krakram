@@ -70,7 +70,12 @@ VÝZVA — MINI APLIKACE NA PSANÍ POLITIKŮM (4.12.2026)
   „Zkusit jinou formulaci“, otevření ve vlastní poště přes mailto, po jednom adresátovi
 - PRAVIDLO (Matyáš): lidé si text píšou sami, nesmí odcházet stejné e-maily. Žádný hotový vzor;
   úvody a závěry (UVODY, ZAVERY ve Vyzva.tsx) se losují pro každého návštěvníka i adresáta jinak.
-- nic se neukládá ani neposílá na server; odkaz z /hrozi-zakaz-kratomu, záznam v sitemap.xml
+- text e-mailu, jméno ani adresáti se nikam neposílají; odkaz z /hrozi-zakaz-kratomu, záznam v sitemap.xml
+- POČÍTADLO KLIKNUTÍ: první klik na „Otevřít v mém e-mailu“ u každého adresáta se zapíše do Vercel Web Analytics
+  jako zobrazení pomyslné stránky /vyzva/email-otevren/<vlada|vybor|jihocesky|vysocina> (funkce zapocitejOtevreni
+  ve Vyzva.tsx). V přehledu Vercelu: záložka Routes → /vyzva/email-otevren/[skupina] = součet,
+  záložka Pages = po skupinách. Skutečné odeslání e-mailu změřit nejde.
+- NÁVŠTĚVNOST: Vercel → projekt krakram → Analytics (tarif Hobby). Data jsou až od 4.12.2026 večer.
 
 LETÁK HROZÍ ZÁKAZ KRATOMU (4.12.2026)
 - letak/KraKram_letak_hrozi_zakaz_kratomu.pdf — barevný, A4 na výšku (zdroj letak/letak.html)
