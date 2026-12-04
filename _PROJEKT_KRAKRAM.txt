@@ -61,6 +61,12 @@ HROZÍ ZÁKAZ KRATOMU (od 4.12.2026)
   hlavička (Navbar) leží pod pruhy a po odrolování se přichytí nahoru; logo vede na /
 - lokálně: node_modules na Ploše odsouvá iCloud; když dev/build visí, smazat node_modules a `npm ci`
 
+LETÁK HROZÍ ZÁKAZ KRATOMU (4.12.2026)
+- letak/KraKram_letak_hrozi_zakaz_kratomu.pdf — A4 na výšku, k tisku na pobočky (jde tisknout i zmenšeně na A5)
+- letak/letak.html = zdroj, qr.png = QR na www.krakram.com/hrozi-zakaz-kratomu
+- přegenerování PDF: Chrome --headless=new --no-pdf-header-footer --print-to-pdf=... file://.../letak/letak.html
+- při změně situace přepsat texty a datum „Stav k“ stejně jako na webu
+
 DEPLOY
 - commit + push na main -> Vercel nasadí automaticky (do ~1–2 min)
 

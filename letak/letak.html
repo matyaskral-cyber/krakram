@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Hrozí zákaz kratomu — leták KraKrám</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --red: #b91c1c; --ink: #1a1a18; --soft: #2e2e2c; --muted: #5a5a55; --forest: #2d6b62; --cream: #f7f4ef; --line: #ddd9d0; }
+  html, body { width: 210mm; height: 296.5mm; overflow: hidden; }
+  body { font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: #fff;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; display: flex; flex-direction: column; }
+
+  .pruh { background: var(--red); color: #fff; padding: 4.5mm 14mm; font-weight: 700; font-size: 11.5pt;
+          letter-spacing: 0.16em; text-transform: uppercase; }
+  .hlava { padding: 8mm 14mm 0; }
+  h1 { font-size: 41pt; line-height: 1.02; font-weight: 800; letter-spacing: -0.02em; color: var(--red); }
+  .uvod { margin-top: 4.5mm; font-size: 14pt; line-height: 1.36; font-weight: 500; color: var(--soft); max-width: 172mm; }
+  .uvod strong { color: var(--ink); font-weight: 700; }
+
+  .telo { display: grid; grid-template-columns: 1fr 78mm; gap: 8mm; padding: 7mm 14mm 0; }
+  h2 { font-size: 14pt; font-weight: 800; margin-bottom: 2mm; }
+  .blok + .blok { margin-top: 5mm; }
+  p, li { text-wrap: pretty; }
+  ul { list-style: none; }
+  li { position: relative; padding-left: 5mm; font-size: 10.3pt; line-height: 1.38; color: var(--soft); margin-bottom: 1.3mm; }
+  li::before { content: ""; position: absolute; left: 0; top: 1.7mm; width: 2mm; height: 2mm; background: var(--red); }
+  .pozn { font-size: 10pt; line-height: 1.38; color: var(--soft); margin-top: 2mm; }
+
+  .akce { border: 0.8mm solid var(--red); padding: 5mm 5.5mm 4.5mm; align-self: start; }
+  .akce h2 { color: var(--red); font-size: 16pt; line-height: 1.12; margin-bottom: 2mm; }
+  .akce p { font-size: 10pt; line-height: 1.36; color: var(--soft); }
+  .qr { display: block; width: 41mm; height: 41mm; margin: 3mm auto 1.5mm; }
+  .adresa { text-align: center; font-size: 10.2pt; font-weight: 700; color: var(--ink); margin-bottom: 3.5mm; }
+  .komu { border-top: 0.3mm solid var(--line); }
+  .komu div { display: flex; justify-content: space-between; gap: 2mm; align-items: baseline; padding: 1.3mm 0;
+              border-bottom: 0.3mm solid var(--line); font-size: 9.6pt; }
+  .komu b { font-weight: 700; }
+  .komu span { color: var(--red); font-weight: 600; white-space: nowrap; }
+  .predmet { margin-top: 3mm; font-size: 9.2pt !important; color: var(--muted) !important; }
+  .predmet b { color: var(--ink); }
+
+  .slusne { margin: 6mm 14mm 0; background: var(--cream); border-left: 2mm solid var(--forest); padding: 4mm 6mm; }
+  .slusne h2 { color: var(--forest); margin-bottom: 1.5mm; }
+  .slusne p { font-size: 10.4pt; line-height: 1.38; color: var(--soft); }
+
+  .pata { margin-top: auto; padding: 4mm 14mm 5mm; border-top: 0.4mm solid var(--line); display: flex; align-items: center; gap: 7mm; }
+  .pata img { width: 18mm; height: 18mm; object-fit: contain; }
+  .pata .t { flex: 1; font-size: 8.6pt; line-height: 1.45; color: var(--muted); }
+  .pata .t b { color: var(--ink); }
+</style>
+</head>
+<body>
+  <div class="pruh">⚠ Důležité upozornění</div>
+
+  <div class="hlava">
+    <h1>Hrozí zákaz kratomu v&nbsp;České republice</h1>
+    <p class="uvod">Ministerstvo zdravotnictví navrhlo krok, který by <strong>legální prodej kratomu zastavil až na dva roky</strong>. Rozhodnuto zatím není. Můžete se k&nbsp;tomu slušně vyjádřit.</p>
+  </div>
+
+  <div class="telo">
+    <div>
+      <div class="blok">
+        <h2>Co se děje</h2>
+        <ul>
+          <li>Kratom je od 12. 11. 2025 psychomodulační látka. Prodávat ho smí jen držitelé povolení Ministerstva zdravotnictví, a to pouze dospělým.</li>
+          <li>Sněmovna projednává takzvaný lex kratom (sněmovní tisk 321). Má pravidla zpřísnit: nákup od 21 let, zákaz prodeje přes internet, spotřební daň.</li>
+          <li>Podle ČTK navrhl ministr zdravotnictví hned poté jiný postup: přeřadit kratom nařízením vlády mezi zařazené psychoaktivní látky. Ty se až dva roky odborně posuzují a po tu dobu se nesmí legálně prodávat. O nařízení vlády Sněmovna nehlasuje.</li>
+        </ul>
+      </div>
+
+      <div class="blok">
+        <h2>Co by zákaz znamenal</h2>
+        <ul>
+          <li>Konec legálního prodeje kratomu v&nbsp;Česku, podle zákona až na dva roky.</li>
+          <li>Licencované prodejny, které ověřují věk a podléhají státní kontrole, by kratom prodávat nesměly.</li>
+          <li>Odborníci na závislosti, které cituje ČTK, varují před přesunem na černý trh, kde nikdo nehlídá věk ani kvalitu.</li>
+        </ul>
+        <p class="pozn">Kratom není bez rizika a může vést k&nbsp;závislosti. Ochrana dětí je správný cíl. Právě proto dává smysl prodej přísně kontrolovat, ne ho přenechat nelegálnímu trhu.</p>
+      </div>
+    </div>
+
+    <div class="akce">
+      <h2>Napište svým poslancům</h2>
+      <p>Vše podrobně a adresy na jedno klepnutí najdete na našem webu:</p>
+      <img class="qr" src="qr.png" alt="QR kód na krakram.com/hrozi-zakaz-kratomu">
+      <p class="adresa">krakram.com/hrozi-zakaz-kratomu</p>
+      <div class="komu">
+        <div><b>Andrej Babiš</b><span>babisa@psp.cz</span></div>
+        <div><b>Adam Vojtěch</b><span>vojtecha@psp.cz</span></div>
+        <div><b>Václav Trojan</b><span>trojanv@psp.cz</span></div>
+        <div><b>Jiří Mašek</b><span>masekj@psp.cz</span></div>
+        <div><b>Patrik Nacher</b><span>nacherp@psp.cz</span></div>
+        <div><b>Monika Brzesková</b><span>brzeskovam@psp.cz</span></div>
+      </div>
+      <p class="predmet">Napsat můžete i poslanci ze svého kraje, kontakty jsou na <b>www.psp.cz</b>.</p>
+    </div>
+  </div>
+
+  <div class="slusne">
+    <h2>Pište slušně</h2>
+    <p>Krátce, věcně, pravdivě a vlastními slovy: kdo jste, jakou máte s&nbsp;kratomem zkušenost a co by pro vás zákaz znamenal. Žádné urážky ani výhrůžky, žádné zkopírované texty. Podepište se jménem a uveďte obec.</p>
+  </div>
+
+  <div class="pata">
+    <img src="logo.png" alt="KraKrám">
+    <div class="t">
+      <b>KraKrám</b> · licencované prodejny psychomodulačních látek · www.krakram.com<br>
+      Prodej výhradně osobám starším 18 let. Stav k 4. 12. 2026, situace se může změnit.<br>
+      Zdroje: Poslanecká sněmovna, sněmovní tisk 321 (psp.cz) · ČTK / Zdravotnický deník, 3. 12. 2026.
+    </div>
+  </div>
+</body>
+</html>
