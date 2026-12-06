@@ -101,6 +101,8 @@ export default function Footer() {
             <div className="flex gap-4">
               <a href="/hrozi-zakaz-kratomu" className="text-cream/80 hover:text-cream transition-colors font-semibold">Hrozí zákaz kratomu</a>
               <a href="/blog" className="text-cream/50 hover:text-cream transition-colors">Blog</a>
+              {/* Samostatný e-shop s jiným zbožím. Jen odkaz, bez popisu a bez nabídky. */}
+              <a href="https://herbkram.cz" className="text-cream/50 hover:text-cream transition-colors">Herbkrám (e-shop, kratom neprodává)</a>
               <a href="/obchodni-podminky" className="text-cream/50 hover:text-cream transition-colors">Obchodní podmínky</a>
               <a href="/zasady-cookies" className="text-cream/50 hover:text-cream transition-colors">Cookies & GDPR</a>
             </div>
