@@ -37,6 +37,7 @@ POBOČKY (dle rozhodnutí MZ ČR PML-185/2026 z 10.9.2026, Downloads/priloha_176
 - Dačice, Palackého nám. 54, 380 01 — připravujeme (nájem Dvorec na Dačicích, Obchod 2)
 - Moravské Budějovice, náměstí ČSA 37, 676 02 — připravujeme
 - Havlíčkův Brod, Nádražní 90, 580 01 — připravujeme
+- Pardubice, Smilova 327, 530 02 — připravujeme (na webu jako „Brzy otevíráme“ od 9. 12. 2026)
 - Až se otevře: v components/Branches.tsx změnit status "soon" -> "open", přidat fotku do public/, upravit banner v app/layout.tsx a patičku
 
 BARVY (tailwind.config.ts)

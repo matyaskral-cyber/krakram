@@ -70,6 +70,7 @@ export default function Footer() {
                 <p>Palackého nám. 54, Dačice</p>
                 <p>náměstí ČSA 37, Moravské Budějovice</p>
                 <p>Nádražní 90, Havlíčkův Brod</p>
+                <p>Smilova 327, Pardubice (brzy otevíráme)</p>
               </div>
               <div>
                 <p className="text-cream/70 font-semibold mb-2">Kontakt</p>

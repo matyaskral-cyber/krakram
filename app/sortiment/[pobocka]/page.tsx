@@ -14,7 +14,7 @@ export const revalidate = 60;
 type Props = { params: Promise<{ pobocka: string }> };
 
 export function generateStaticParams() {
-  return branches.map((b) => ({ pobocka: b.slug }));
+  return branches.filter((b) => b.status === "open").map((b) => ({ pobocka: b.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -36,7 +36,8 @@ const casFormat = new Intl.DateTimeFormat("cs-CZ", {
 
 export default async function SortimentPobocky({ params }: Props) {
   const b = najdiPobocku((await params).pobocka);
-  if (!b) notFound();
+  // Připravovaná pobočka sortiment ještě nemá.
+  if (!b || b.status !== "open") notFound();
   const sklad = await nactiSklad(b);
 
   return (

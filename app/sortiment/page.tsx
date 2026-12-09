@@ -25,7 +25,7 @@ export default function SortimentPage() {
             objednat ani rezervovat.
           </p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {branches.map((b) => (
+            {branches.filter((b) => b.status === "open").map((b) => (
               <Link
                 key={b.slug}
                 href={`/sortiment/${b.slug}`}

@@ -37,7 +37,8 @@ export default function Branches() {
             >
               {/* Photo */}
               <div className="relative h-56 w-full bg-green-bg-dark overflow-hidden">
-                {b.status === "soon" && (
+                {/* Štítek přes fotku jen když fotka je; bez fotky stačí štítek u názvu. */}
+                {b.status === "soon" && b.photo && (
                   <div className="absolute inset-0 bg-ink/20 z-10 flex items-center justify-center">
                     <span className="bg-forest text-cream text-sm font-semibold px-5 py-2 rounded-full">
                       {b.badge}
@@ -56,7 +57,9 @@ export default function Branches() {
                     <svg className="w-10 h-10 opacity-25" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
-                    <span className="text-sm opacity-40 font-medium">Fotku pobočky brzy doplníme</span>
+                    <span className="text-sm opacity-40 font-medium">
+                      {b.status === "soon" ? "Fotku doplníme po otevření" : "Fotku pobočky brzy doplníme"}
+                    </span>
                   </div>
                 )}
               </div>
@@ -100,20 +103,22 @@ export default function Branches() {
                   {b.address}, {b.zip}
                 </div>
 
-                {/* Sortiment pobočky */}
-                <Link
-                  href={`/sortiment/${b.slug}`}
-                  className="mt-2 inline-flex items-center justify-center gap-2 bg-forest text-cream font-semibold text-sm px-6 py-3 rounded-full hover:bg-forest-light transition-colors"
-                >
-                  Co máme skladem
-                </Link>
+                {/* Sortiment pobočky (připravovaná pobočka ho ještě nemá) */}
+                {b.status === "open" && (
+                  <Link
+                    href={`/sortiment/${b.slug}`}
+                    className="mt-2 inline-flex items-center justify-center gap-2 bg-forest text-cream font-semibold text-sm px-6 py-3 rounded-full hover:bg-forest-light transition-colors"
+                  >
+                    Co máme skladem
+                  </Link>
+                )}
 
                 {/* Navigate button */}
                 <a
                   href={b.mapsLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 border border-forest text-forest font-semibold text-sm px-6 py-3 rounded-full hover:bg-forest hover:text-cream transition-colors"
+                  className={`${b.status === "open" ? "" : "mt-2 "}inline-flex items-center justify-center gap-2 border border-forest text-forest font-semibold text-sm px-6 py-3 rounded-full hover:bg-forest hover:text-cream transition-colors`}
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />

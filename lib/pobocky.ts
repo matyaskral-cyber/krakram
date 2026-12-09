@@ -96,6 +96,22 @@ export const branches: Pobocka[] = [
     mapsLink:
       "https://maps.google.com/maps?q=Nádražní+90,+580+01+Havlíčkův+Brod",
   },
+  {
+    // Připravovaná pobočka: sklad v PML zatím není, odkaz na sortiment se
+    // neukazuje. Po otevření: status "open", badge null, hodiny, fotka, sklad.
+    slug: "pardubice",
+    sklad: "",
+    skladEnv: "PML_SKLAD_PARDUBICE",
+    city: "Pardubice",
+    address: "Smilova 327",
+    zip: "530 02 Pardubice",
+    hours: "Otevírací dobu brzy upřesníme",
+    status: "soon",
+    badge: "Brzy otevíráme",
+    photo: null,
+    mapsLink:
+      "https://maps.google.com/maps?q=Smilova+327,+530+02+Pardubice",
+  },
 ];
 
 export function najdiPobocku(slug: string) {
