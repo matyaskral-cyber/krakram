@@ -99,9 +99,11 @@ export default function Footer() {
               Prodej výhradně osobám starším 18 let. Produkty jsou psychomodulační látky
               ve smyslu vyhl. č.&nbsp;448/2025 Sb. Prodej pouze na kamenných pobočkách.
             </p>
-            <div className="flex gap-4">
+            <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
               <a href="/hrozi-zakaz-kratomu" className="text-cream/80 hover:text-cream transition-colors font-semibold">Hrozí zákaz kratomu</a>
               <a href="/blog" className="text-cream/50 hover:text-cream transition-colors">Blog</a>
+              {/* Samostatný e-shop s jiným zbožím. Jen odkaz, bez popisu a bez nabídky. */}
+              <a href="https://herbkram.cz" className="text-cream/50 hover:text-cream transition-colors">Herbkrám (e-shop, kratom neprodává)</a>
               <a href="/obchodni-podminky" className="text-cream/50 hover:text-cream transition-colors">Obchodní podmínky</a>
               <a href="/zasady-cookies" className="text-cream/50 hover:text-cream transition-colors">Cookies & GDPR</a>
             </div>
