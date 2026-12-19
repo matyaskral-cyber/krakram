@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Oznameni from "@/components/Oznameni";
+import SvatecniDoba from "@/components/SvatecniDoba";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
@@ -57,6 +58,7 @@ export default async function SortimentPobocky({ params }: Props) {
           </p>
           <p className="text-ink-muted mb-10">{b.hours}</p>
           {b.oznameni && <Oznameni text={b.oznameni.text} platiDo={b.oznameni.do} className="-mt-6 mb-10" />}
+          {b.svatky && <SvatecniDoba svatky={b.svatky} className="-mt-6 mb-10 max-w-md" />}
 
           {sklad ? (
             <>

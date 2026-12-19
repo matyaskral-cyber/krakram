@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
 import CookieConsent from "@/components/CookieConsent";
+import SvatecniPruh from "@/components/SvatecniPruh";
 import { Analytics } from "@vercel/analytics/next";
 
 const outfit = Outfit({
@@ -45,6 +46,8 @@ export default function RootLayout({
             ⚠ Hrozí zákaz kratomu v České republice.{" "}
             <span className="underline underline-offset-2">Zjistit více a jak pomoci</span>
           </a>
+          {/* Vánoční otevírací doba (do 1. 1. 2027, pak sám zmizí) */}
+          <SvatecniPruh />
           {/* Nové pobočky */}
           <div className="bg-forest text-cream text-center text-sm font-semibold py-2.5 px-4">
             🎉 Brzy otevíráme novou pobočku v&nbsp;Pardubicích!&nbsp;

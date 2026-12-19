@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { branches } from "@/lib/pobocky";
 import Oznameni from "@/components/Oznameni";
+import SvatecniDoba from "@/components/SvatecniDoba";
 
 
 export default function Branches() {
@@ -93,6 +94,8 @@ export default function Branches() {
                   </svg>
                   {b.hours}
                 </div>
+
+                {b.svatky && <SvatecniDoba svatky={b.svatky} />}
 
                 {/* Address row */}
                 <div className="flex items-center gap-3 text-sm text-ink-soft">

@@ -1,13 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { platne } from "@/lib/platnost";
 
-// Dočasné upozornění u pobočky. Stránka může být vygenerovaná dopředu, proto
-// se platnost hlídá i v prohlížeči: po konci dne `platiDo` (český čas) zmizí.
-function platne(platiDo: string) {
-  const dnes = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date());
-  return dnes <= platiDo;
-}
+// Dočasné upozornění u pobočky. Po konci dne `platiDo` (český čas) zmizí.
 
 export default function Oznameni({ text, platiDo, className = "" }: { text: string; platiDo: string; className?: string }) {
   const [vidim, setVidim] = useState(() => platne(platiDo));
