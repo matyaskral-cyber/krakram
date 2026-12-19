@@ -1,3 +1,5 @@
+import Odpocet from "@/components/Odpocet";
+
 export default function Hero() {
   return (
     <section className="relative min-h-screen flex items-center overflow-hidden" style={{background: "linear-gradient(to bottom, #8FCBC4 0%, #D4EDEA 25%, #F7F4EF 60%, #F7F4EF 100%)"}}>
@@ -31,12 +33,9 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Stats strip */}
-        <div className="mt-24 pt-10 border-t border-border-green flex justify-center text-center">
-          <div>
-            <p className="text-3xl font-bold text-forest mb-1">Kamenné</p>
-            <p className="text-sm text-ink-muted">Prodej pouze na pobočkách</p>
-          </div>
+        {/* Odpočet do zákazu prodeje kratomu */}
+        <div className="mt-20 md:mt-24 pt-10 border-t border-border-green">
+          <Odpocet />
         </div>
       </div>
     </section>
