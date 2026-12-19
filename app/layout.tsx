@@ -38,14 +38,6 @@ export default function RootLayout({
       <body className={`${outfit.variable} antialiased`}>
         {/* Horní pruhy. Hlavička (Navbar) se řadí pod ně podle jejich výšky. */}
         <div id="horni-pruhy">
-          {/* Upozornění — hrozí zákaz kratomu */}
-          <a
-            href="/hrozi-zakaz-kratomu"
-            className="block bg-red-700 hover:bg-red-800 transition-colors text-white text-center text-sm font-semibold py-2.5 px-4"
-          >
-            ⚠ Hrozí zákaz kratomu v České republice.{" "}
-            <span className="underline underline-offset-2">Zjistit více a jak pomoci</span>
-          </a>
           {/* Vánoční otevírací doba (do 1. 1. 2027, pak sám zmizí) */}
           <SvatecniPruh />
           {/* Nové pobočky */}
